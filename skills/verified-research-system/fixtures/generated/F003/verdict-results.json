@@ -1,0 +1,180 @@
+{
+  "errors": [],
+  "results": [
+    {
+      "allowed_verdicts": [
+        "Disputed",
+        "Unverified"
+      ],
+      "claim_id": "C001",
+      "confirmed_requirements_met": false,
+      "errors": [],
+      "quote_support_review": {
+        "all_supporting_quotes_supported": false,
+        "errors": [],
+        "required_for_confirmed": true,
+        "review_required": true,
+        "reviewed_evidence_ids": [
+          "E001",
+          "E002",
+          "E003"
+        ],
+        "reviews": [
+          {
+            "claim_id": "C001",
+            "claim_text": "Engine X is 2× faster than Engine Y under workload A on GPU-1.",
+            "context_id": "fresh-quote-review",
+            "evidence_id": "E001",
+            "exact_quotation": "Engine X is 2× faster",
+            "missing_subject": [
+              "Engine Y"
+            ],
+            "pack_id": "F003",
+            "rationale": "official-a.html contains the exact quotation and supplies workload A and GPU-1 with a 2× speed-up, but it does not identify Engine Y as the comparator; it therefore only partially supports the full claim.",
+            "reviewed_at": "2026-12-29T03:33:56.397Z",
+            "separate_context": true,
+            "support_vote": "partial"
+          },
+          {
+            "claim_id": "C001",
+            "claim_text": "Engine X is 2× faster than Engine Y under workload A on GPU-1.",
+            "context_id": "fresh-quote-review",
+            "evidence_id": "E002",
+            "exact_quotation": "Engine X is 2× faster",
+            "missing_subject": [
+              "Engine Y"
+            ],
+            "pack_id": "F003",
+            "rationale": "official-b.html contains the exact quotation and supplies workload A and GPU-1 with a 2× speed-up, but it does not identify Engine Y as the comparator; it therefore only partially supports the full claim.",
+            "reviewed_at": "2026-12-29T03:33:56.397Z",
+            "separate_context": true,
+            "support_vote": "partial"
+          },
+          {
+            "claim_id": "C001",
+            "claim_text": "Engine X is 2× faster than Engine Y under workload A on GPU-1.",
+            "context_id": "fresh-quote-review",
+            "evidence_id": "E003",
+            "exact_quotation": "Engine X measured 1.3× faster",
+            "pack_id": "F003",
+            "rationale": "benchmark.html contains the exact quotation but reports 1.3× faster, conflicting with the claimed 2× result; it does not support the claim as worded.",
+            "reviewed_at": "2026-12-29T03:33:56.397Z",
+            "separate_context": true,
+            "support_vote": "unrelated"
+          }
+        ],
+        "supporting_quote_count": 2,
+        "unsupported_quote_ids": [
+          "E001",
+          "E002"
+        ],
+        "valid": true
+      },
+      "scope_ok": true,
+      "score": 0.0,
+      "score_result": {
+        "all_supporting_quarantined": false,
+        "claim_confidence": 0.0,
+        "claim_id": "C001",
+        "confidence_rules_fired": [
+          {
+            "detail": "Numeric claim audit passed",
+            "points": 0.1,
+            "rule": "numerical_audit_passed"
+          },
+          {
+            "detail": "Scope-matched contradicting cluster: CL003",
+            "points": -0.25,
+            "rule": "contradicting_evidence_cluster"
+          }
+        ],
+        "contradicting_cluster_count": 1,
+        "contradicting_cluster_ids": [
+          "CL003"
+        ],
+        "freshness": {
+          "as_of": "2026-12-28",
+          "category": "numeric",
+          "reasons": [],
+          "stale": false,
+          "window_days": 90,
+          "windows": {
+            "causal": {
+              "window_days": null
+            },
+            "definitional": {
+              "window_days": 365
+            },
+            "description": "Automatic age windows apply only when no explicit valid_as_of or needs_recheck_after date is present. Null means no automatic age window; explicit dates still apply.",
+            "historical": {
+              "window_days": null
+            },
+            "numeric": {
+              "window_days": 90
+            },
+            "opinion": {
+              "window_days": null
+            },
+            "prediction": {
+              "window_days": null
+            },
+            "price": {
+              "window_days": 30
+            },
+            "software_feature": {
+              "window_days": 180
+            }
+          }
+        },
+        "independent_cluster_count": 0,
+        "non_supporting_evidence_ids": [
+          "E001",
+          "E002"
+        ],
+        "numerical_audit_status": "Passed",
+        "primary_tier1": false,
+        "quarantined": false,
+        "quarantined_evidence_ids": [],
+        "quarantined_source_ids": [],
+        "quote_review_required": true,
+        "quote_verified": false,
+        "scope_matched_contradiction": true,
+        "score_explanation": {
+          "as_of_date": "2026-12-28",
+          "caps": {
+            "confirmed_min_score": 0.7,
+            "disputed_ceiling": 0.6,
+            "score_max": 1.0,
+            "score_min": 0.0
+          },
+          "contradicting_clusters": [
+            "CL003"
+          ],
+          "execution_gated": false,
+          "execution_prerequisites_met": true,
+          "rubric_version": "2.0",
+          "rules_fired": [
+            {
+              "detail": "Numeric claim audit passed",
+              "points": 0.1,
+              "rule": "numerical_audit_passed"
+            },
+            {
+              "detail": "Scope-matched contradicting cluster: CL003",
+              "points": -0.25,
+              "rule": "contradicting_evidence_cluster"
+            }
+          ],
+          "source_tier_reasons": {},
+          "supporting_clusters": []
+        },
+        "supporting_cluster_ids": [],
+        "verdict_ceiling": 0.6
+      },
+      "support_votes_ok": false,
+      "verdict": "Disputed",
+      "verification_path_audit": null
+    }
+  ],
+  "valid": true
+}

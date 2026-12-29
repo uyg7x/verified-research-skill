@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Measured research budget and cost status",
+  "type": "object",
+  "required": ["schema_version", "limits", "usage", "cost"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "limits": {"type": "object"},
+    "usage": {"type": "object"},
+    "cost": {
+      "type": "object",
+      "required": ["status", "amount", "reason"],
+      "properties": {
+        "status": {"enum": ["metered", "unavailable"]},
+        "amount": {"type": ["number", "null"], "minimum": 0},
+        "reason": {"type": ["string", "null"]}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

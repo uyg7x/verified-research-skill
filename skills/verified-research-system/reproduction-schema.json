@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Authorized isolated reproduction protocol",
+  "type": "object",
+  "required": ["schema_version", "reproduction_id", "claim_id", "protocol", "environment", "dependency_hashes", "dependencies_pinned", "network_disabled", "secrets_available", "timeout_seconds", "read_only_inputs", "authorization", "execution_log_sha256"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "reproduction_id": {"type": "string", "minLength": 1},
+    "claim_id": {"type": "string", "pattern": "^C[0-9]+$"},
+    "protocol": {
+      "type": "object",
+      "required": ["commands"],
+      "properties": {"commands": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}},
+      "additionalProperties": true
+    },
+    "environment": {"type": "object", "minProperties": 1},
+    "dependency_hashes": {"type": "object"},
+    "dependencies_pinned": {"type": "boolean"},
+    "network_disabled": {"type": "boolean"},
+    "secrets_available": {"type": "boolean"},
+    "timeout_seconds": {"type": "number", "exclusiveMinimum": 0, "maximum": 3600},
+    "read_only_inputs": {"type": "boolean"},
+    "authorization": {
+      "type": "object",
+      "required": ["approved"],
+      "properties": {"approved": {"type": "boolean"}},
+      "additionalProperties": true
+    },
+    "execution_log_sha256": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"}
+  },
+  "additionalProperties": true
+}

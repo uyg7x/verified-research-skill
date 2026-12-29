@@ -1,0 +1,12 @@
+{
+  "answered_questions": 1,
+  "coverage_percentage": 100.0,
+  "errors": [],
+  "final_states": {
+    "Q1": "Answered"
+  },
+  "limitations": [],
+  "total_questions": 1,
+  "unanswered_questions": 0,
+  "valid": true
+}

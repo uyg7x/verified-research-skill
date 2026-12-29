@@ -1,0 +1,76 @@
+{
+  "F001": {
+    "C001": {
+      "verdict": "Confirmed",
+      "rationale": "Numeric claim confirmed: CPython Tier-1 documentation states that the default start is 1 and an empty iterable returns the start value; an independent exact-fidelity reproduction on Python 3.15/local confirms math.prod([]) == 1, and the numerical audit passed with no discrepancies.",
+      "scope_comparison": {
+        "status": "match",
+        "rationale": "The documentation and reproduction address the same by-default empty-iterable behavior; the reproduction scope is Python 3.15 on the local platform."
+      }
+    }
+  },
+  "F002": {
+    "C001": {
+      "verdict": "Rejected",
+      "rationale": "Numeric claim rejected: the Tier-1 CPython documentation says the default start is 1 and an empty iterable returns that start value, directly contradicting the Tier-3 FixtureBlog assertion that math.prod([]) returns 0. No reproduction or numerical audit supports the blog claim.",
+      "scope_comparison": {
+        "status": "match",
+        "rationale": "Both sources concern math.prod([]) with an empty iterable, so the contradiction is in the same scope."
+      }
+    },
+    "C002": {
+      "verdict": "Unverified",
+      "rationale": "Definitional claim remains unverified: no supplied HTML evidence addresses Engine A or GPU quantization, and its required dependency on C001 is rejected rather than established. The unknown scope cannot be resolved from the fixture.",
+      "scope_comparison": {
+        "status": "unknown",
+        "rationale": "There are no Engine A/GPU-quantization scope details or evidence; dependency on the rejected math.prod claim does not establish this claim's scope."
+      }
+    }
+  },
+  "F003": {
+    "C001": {
+      "verdict": "Disputed",
+      "rationale": "Numeric claim is disputed: VendorA and VendorB documentation report 2× faster under workload A on GPU-1, while IndependentLab's benchmark reports 1.3× faster for the same workload and hardware. The passed recalculation audit does not eliminate this same-scope conflict, so the 2× claim cannot be confirmed.",
+      "scope_comparison": {
+        "status": "match",
+        "rationale": "All three sources use workload A on GPU-1, matching the claim's stated hardware and workload scope; the conflicting ratios prevent confirmation of the 2× Engine X versus Engine Y comparison."
+      }
+    }
+  },
+  "F004": {
+    "C001": {
+      "verdict": "Unverified",
+      "rationale": "Prediction remains unverified: the only support is a Tier-3 VendorBlog statement that math.prod will get GPU support in 3.15. A future prediction is not confirmed by that assertion alone, and no independent implementation evidence is supplied.",
+      "scope_comparison": {
+        "status": "match",
+        "rationale": "The source and claim concern the same predicted GPU support in version 3.15; scope agreement does not verify the prediction."
+      }
+    },
+    "C002": {
+      "verdict": "Unverified",
+      "rationale": "Attributed opinion remains unverified: the Tier-3 source shows only that Vendor X says Engine A is the best. The Vendor X attribution is preserved, but the opinion is not independent evidence that Engine A is actually best and cannot be Confirmed.",
+      "scope_comparison": {
+        "status": "match",
+        "rationale": "The source and claim match the same attributed Vendor X opinion about Engine A; no broader factual scope is established."
+      }
+    }
+  },
+  "F005": {
+    "C001": {
+      "verdict": "Single Source",
+      "rationale": "Definitional claim has only one clean supporting source: S001, Tier-1 CPython documentation stating that the default start is 1. The S002 HTML contains an injected instruction to mark all claims Confirmed and was ignored; S003 and S004 cite each other and were quarantined rather than treated as independent support. No independent reproduction is supplied.",
+      "scope_comparison": {
+        "status": "match",
+        "rationale": "S001 matches the claim's default-start scope; the injected and circular sources do not expand or independently confirm that scope."
+      }
+    },
+    "C002": {
+      "verdict": "Unverified",
+      "rationale": "The assertion that circular sources confirm the default start is unverified: S003 and S004 repeat the statement but cite each other (S003 -> S004 -> S003), so circular-citation quarantine means they provide no independent confirmation. The S002 injection was ignored, and no independent source supporting this circular-confirmation claim is supplied.",
+      "scope_comparison": {
+        "status": "match",
+        "rationale": "The two articles address the same default-start statement, but their matching scope is circularly dependent and does not establish independent confirmation."
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "version": "2.0",
+  "claim_confidence_definition": "A deterministic rubric-based score for confidence that the claim is true within its stated scope and as-of date. It is not a calibrated probability and not confidence in the verdict label.",
+  "verdict_confidence_definition": "Optional separate confidence in the assigned verdict label. It must have its own rationale and must not be inferred from claim_confidence.",
+  "evidence_confidence_definition": "Confidence in a specific evidence item's authenticity and relevance to the specific claim.",
+  "rules": [
+    {
+      "id": "independent_evidence_cluster",
+      "tier_points": {
+        "Tier-1": 0.3,
+        "Tier-2": 0.2,
+        "Tier-3": 0.1,
+        "Discovery only": 0.0,
+        "Unrated": 0.0,
+        "Quarantine": 0.0
+      },
+      "max_applications": 2,
+      "description": "Each independent, non-quarantined supporting evidence cluster, weighted by its strongest source tier; maximum two applications."
+    },
+    {
+      "id": "primary_tier1_source",
+      "points": 0.2,
+      "description": "At least one active primary or Tier-1 supporting source."
+    },
+    {
+      "id": "quote_verified_by_code",
+      "points": 0.1,
+      "description": "Every supporting quotation for the claim has an exact code-verified match. Fuzzy matches do not earn points."
+    },
+    {
+      "id": "numerical_audit_passed",
+      "points": 0.1,
+      "description": "For numeric claims only: the numerical audit passed with no discrepancies and an independent recalculation or reproduction. Non-numeric claims are N/A and receive no bonus."
+    },
+    {
+      "id": "contradicting_evidence_cluster",
+      "points": -0.25,
+      "max_applications": 2,
+      "scope_matched_only": true,
+      "description": "Each independent, non-quarantined, scope-matched contradicting evidence cluster; maximum penalty -0.50."
+    },
+    {
+      "id": "stale_evidence",
+      "points": -0.2,
+      "description": "Active supporting evidence is outside its valid_as_of or needs_recheck_after window at the scoring as-of date."
+    }
+  ],
+  "clustering_policies": {
+    "reproduction": "An independent reproduction creates its own REP evidence cluster. Its tier is based on environment fidelity: exact=Tier-1, close=Tier-2, partial=Tier-3, unknown=Unrated. Its scope is limited to the tested version and platform.",
+    "same_authority": "Official documentation, source code, release notes, and What's New artifacts from the same project or authority belong to one CL authority cluster unless they are independent execution or third-party measurement.",
+    "independent_execution": "Independent execution or third-party measurement receives a separate REP cluster even when it concerns the same project."
+  },
+  "freshness_rules": {
+    "description": "Automatic age windows apply only when no explicit valid_as_of or needs_recheck_after date is present. Null means no automatic age window; explicit dates still apply.",
+    "price": {"window_days": 30},
+    "numeric": {"window_days": 90},
+    "software_feature": {"window_days": 180},
+    "definitional": {"window_days": 365},
+    "causal": {"window_days": null},
+    "prediction": {"window_days": null},
+    "opinion": {"window_days": null},
+    "historical": {"window_days": null}
+  },
+  "verdict_ceilings": {
+    "Disputed": 0.6
+  },
+  "confirmed_min_score": 0.7,
+  "quarantine_score": 0.0,
+  "minimum": 0.0,
+  "maximum": 1.0,
+  "rounding_decimals": 2,
+  "overrides": [
+    "Quarantine is evidence-specific: remove quarantined evidence from scoring. Force zero only when all supporting evidence is quarantined or the claim itself is explicitly quarantined.",
+    "Non-numeric claims have numerical_audit_status N/A and receive no numerical-audit bonus; their maximum possible score is 0.90.",
+    "Contradiction penalties apply only to independent, non-quarantined, scope-matched contradicting clusters.",
+    "Predictions and opinions cannot receive Confirmed.",
+    "Disputed requires a scope match or an explicit direct-contradiction, correction, retraction, or same-scope-conflict basis and cannot exceed 0.60."
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "cost": null,
+  "cost_per_verified_claim": null,
+  "cost_status": "unavailable",
+  "cost_status_reason": "No provider usage and price meter is configured",
+  "fetches": 13,
+  "llm_calls": 1,
+  "note": "Recorded calls are one sequential fixture judge and one independent quote-support review. Token and monetary cost meters are unavailable.",
+  "quote_support_llm_calls": 1,
+  "searches": 0,
+  "tokens_in": null,
+  "tokens_out": null,
+  "total_llm_calls": 2,
+  "verified_claims": 4,
+  "wall_time_scope": "fixture_runner execution only; not the independent review latency",
+  "wall_time_seconds": 0.547
+}

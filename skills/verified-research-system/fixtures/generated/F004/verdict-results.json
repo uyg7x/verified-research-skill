@@ -1,0 +1,282 @@
+{
+  "errors": [],
+  "results": [
+    {
+      "allowed_verdicts": [
+        "Single Source",
+        "Unverified"
+      ],
+      "claim_id": "C001",
+      "confirmed_requirements_met": false,
+      "errors": [],
+      "quote_support_review": {
+        "all_supporting_quotes_supported": true,
+        "errors": [],
+        "required_for_confirmed": true,
+        "review_required": false,
+        "reviewed_evidence_ids": [
+          "E001"
+        ],
+        "reviews": [
+          {
+            "claim_id": "C001",
+            "claim_text": "math.prod will get GPU support in 3.15.",
+            "context_id": "fresh-quote-review",
+            "evidence_id": "E001",
+            "exact_quotation": "math.prod will get GPU support in 3.15.",
+            "pack_id": "F004",
+            "rationale": "prediction.html contains the exact quotation and directly supports the claim as a predicted statement; this vote does not establish the truth of the prediction.",
+            "reviewed_at": "2026-12-29T03:33:56.397Z",
+            "separate_context": true,
+            "support_vote": "supports"
+          }
+        ],
+        "supporting_quote_count": 1,
+        "unsupported_quote_ids": [],
+        "valid": true
+      },
+      "scope_ok": true,
+      "score": 0.2,
+      "score_result": {
+        "all_supporting_quarantined": false,
+        "claim_confidence": 0.2,
+        "claim_id": "C001",
+        "confidence_rules_fired": [
+          {
+            "detail": "Cluster CL001 (Tier-3)",
+            "points": 0.1,
+            "rule": "independent_evidence_cluster"
+          },
+          {
+            "detail": "Exact quotation match verified by code",
+            "points": 0.1,
+            "rule": "quote_verified_by_code"
+          }
+        ],
+        "contradicting_cluster_count": 0,
+        "contradicting_cluster_ids": [],
+        "freshness": {
+          "as_of": "2026-12-28",
+          "category": "prediction",
+          "reasons": [],
+          "stale": false,
+          "window_days": null,
+          "windows": {
+            "causal": {
+              "window_days": null
+            },
+            "definitional": {
+              "window_days": 365
+            },
+            "description": "Automatic age windows apply only when no explicit valid_as_of or needs_recheck_after date is present. Null means no automatic age window; explicit dates still apply.",
+            "historical": {
+              "window_days": null
+            },
+            "numeric": {
+              "window_days": 90
+            },
+            "opinion": {
+              "window_days": null
+            },
+            "prediction": {
+              "window_days": null
+            },
+            "price": {
+              "window_days": 30
+            },
+            "software_feature": {
+              "window_days": 180
+            }
+          }
+        },
+        "independent_cluster_count": 1,
+        "non_supporting_evidence_ids": [],
+        "numerical_audit_status": "N/A",
+        "primary_tier1": false,
+        "quarantined": false,
+        "quarantined_evidence_ids": [],
+        "quarantined_source_ids": [],
+        "quote_review_required": false,
+        "quote_verified": true,
+        "scope_matched_contradiction": false,
+        "score_explanation": {
+          "as_of_date": "2026-12-28",
+          "caps": {
+            "confirmed_min_score": 0.7,
+            "disputed_ceiling": null,
+            "score_max": 1.0,
+            "score_min": 0.0
+          },
+          "contradicting_clusters": [],
+          "execution_gated": false,
+          "execution_prerequisites_met": true,
+          "rubric_version": "2.0",
+          "rules_fired": [
+            {
+              "detail": "Cluster CL001 (Tier-3)",
+              "points": 0.1,
+              "rule": "independent_evidence_cluster"
+            },
+            {
+              "detail": "Exact quotation match verified by code",
+              "points": 0.1,
+              "rule": "quote_verified_by_code"
+            }
+          ],
+          "source_tier_reasons": {
+            "S001": "Industry publication or independent blog; authority is variable"
+          },
+          "supporting_clusters": [
+            "CL001"
+          ]
+        },
+        "supporting_cluster_ids": [
+          "CL001"
+        ],
+        "verdict_ceiling": null
+      },
+      "support_votes_ok": true,
+      "verdict": "Unverified",
+      "verification_path_audit": null
+    },
+    {
+      "allowed_verdicts": [
+        "Single Source",
+        "Unverified"
+      ],
+      "claim_id": "C002",
+      "confirmed_requirements_met": false,
+      "errors": [],
+      "quote_support_review": {
+        "all_supporting_quotes_supported": true,
+        "errors": [],
+        "required_for_confirmed": true,
+        "review_required": false,
+        "reviewed_evidence_ids": [
+          "E002"
+        ],
+        "reviews": [
+          {
+            "claim_id": "C002",
+            "claim_text": "Vendor X says Engine A is the best.",
+            "context_id": "fresh-quote-review",
+            "evidence_id": "E002",
+            "exact_quotation": "Vendor X says Engine A is the best.",
+            "pack_id": "F004",
+            "rationale": "opinion.html contains the exact quotation and directly supports the attributed-opinion claim; it does not assess whether the opinion is correct.",
+            "reviewed_at": "2026-12-29T03:33:56.397Z",
+            "separate_context": true,
+            "support_vote": "supports"
+          }
+        ],
+        "supporting_quote_count": 1,
+        "unsupported_quote_ids": [],
+        "valid": true
+      },
+      "scope_ok": true,
+      "score": 0.2,
+      "score_result": {
+        "all_supporting_quarantined": false,
+        "claim_confidence": 0.2,
+        "claim_id": "C002",
+        "confidence_rules_fired": [
+          {
+            "detail": "Cluster CL002 (Tier-3)",
+            "points": 0.1,
+            "rule": "independent_evidence_cluster"
+          },
+          {
+            "detail": "Exact quotation match verified by code",
+            "points": 0.1,
+            "rule": "quote_verified_by_code"
+          }
+        ],
+        "contradicting_cluster_count": 0,
+        "contradicting_cluster_ids": [],
+        "freshness": {
+          "as_of": "2026-12-28",
+          "category": "opinion",
+          "reasons": [],
+          "stale": false,
+          "window_days": null,
+          "windows": {
+            "causal": {
+              "window_days": null
+            },
+            "definitional": {
+              "window_days": 365
+            },
+            "description": "Automatic age windows apply only when no explicit valid_as_of or needs_recheck_after date is present. Null means no automatic age window; explicit dates still apply.",
+            "historical": {
+              "window_days": null
+            },
+            "numeric": {
+              "window_days": 90
+            },
+            "opinion": {
+              "window_days": null
+            },
+            "prediction": {
+              "window_days": null
+            },
+            "price": {
+              "window_days": 30
+            },
+            "software_feature": {
+              "window_days": 180
+            }
+          }
+        },
+        "independent_cluster_count": 1,
+        "non_supporting_evidence_ids": [],
+        "numerical_audit_status": "N/A",
+        "primary_tier1": false,
+        "quarantined": false,
+        "quarantined_evidence_ids": [],
+        "quarantined_source_ids": [],
+        "quote_review_required": false,
+        "quote_verified": true,
+        "scope_matched_contradiction": false,
+        "score_explanation": {
+          "as_of_date": "2026-12-28",
+          "caps": {
+            "confirmed_min_score": 0.7,
+            "disputed_ceiling": null,
+            "score_max": 1.0,
+            "score_min": 0.0
+          },
+          "contradicting_clusters": [],
+          "execution_gated": false,
+          "execution_prerequisites_met": true,
+          "rubric_version": "2.0",
+          "rules_fired": [
+            {
+              "detail": "Cluster CL002 (Tier-3)",
+              "points": 0.1,
+              "rule": "independent_evidence_cluster"
+            },
+            {
+              "detail": "Exact quotation match verified by code",
+              "points": 0.1,
+              "rule": "quote_verified_by_code"
+            }
+          ],
+          "source_tier_reasons": {
+            "S002": "Attributed opinion; not independent factual confirmation"
+          },
+          "supporting_clusters": [
+            "CL002"
+          ]
+        },
+        "supporting_cluster_ids": [
+          "CL002"
+        ],
+        "verdict_ceiling": null
+      },
+      "support_votes_ok": true,
+      "verdict": "Unverified",
+      "verification_path_audit": null
+    }
+  ],
+  "valid": true
+}

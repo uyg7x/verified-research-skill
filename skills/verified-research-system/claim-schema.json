@@ -1,0 +1,577 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Atomic research claim with evidence traceability",
+  "description": "claim_confidence is a deterministic rubric-based score for confidence that the claim is true within its stated scope and as-of date. It is not a calibrated probability and not confidence in the verdict label. verdict_confidence, when present, separately describes confidence in the assigned verdict.",
+  "type": "object",
+  "required": [
+    "claim_id",
+    "claim_text",
+    "claim_type",
+    "research_question_id",
+    "source_ids",
+    "evidence_ids",
+    "verification_status",
+    "claim_confidence",
+    "claim_confidence_rationale",
+    "verdict_rationale",
+    "verification_history",
+    "human_review_history"
+  ],
+  "properties": {
+    "claim_id": {
+      "type": "string",
+      "pattern": "^C[0-9]+$"
+    },
+    "claim_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claim_type": {
+      "enum": [
+        "numeric",
+        "definitional",
+        "causal",
+        "prediction",
+        "opinion"
+      ]
+    },
+    "qualifiers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Source qualifiers such as 'up to', 'in preview', and 'as of 2024'; preserve them in the claim and report."
+    },
+    "attribution": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Required for opinion claims; identifies who holds or makes the opinion."
+    },
+    "scope": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Human-readable test conditions, population, version, geography, or other scope needed to compare claims fairly."
+    },
+    "scope_details": {
+      "type": "object",
+      "properties": {
+        "hardware": {
+          "type": "string"
+        },
+        "workload": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "timeframe": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "scope_comparison": {
+      "type": "object",
+      "required": [
+        "status",
+        "rationale"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "match",
+            "mismatch",
+            "unknown"
+          ]
+        },
+        "hardware": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "workload": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "region": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "timeframe": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dimensions": {
+          "type": "object",
+          "description": "Structured claim-versus-evidence scope rows used before a contradiction penalty or Disputed verdict.",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["claim", "evidence", "match"],
+            "properties": {
+              "claim": {"type": ["string", "number", "boolean", "null"]},
+              "evidence": {"type": ["string", "number", "boolean", "null"]},
+              "match": {"type": ["boolean", "null"]}
+            },
+            "additionalProperties": true
+          }
+        },
+        "compared_evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^E[0-9]+$"
+          }
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": true
+    },
+    "scope_match": {
+      "enum": [
+        "match",
+        "mismatch",
+        "unknown"
+      ]
+    },
+    "dispute_basis": {
+      "enum": [
+        "direct_contradiction",
+        "correction",
+        "retraction",
+        "same_scope_conflict",
+        "other"
+      ]
+    },
+    "valid_as_of": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Date through which the claim is considered valid."
+    },
+    "volatile": {
+      "type": "boolean",
+      "description": "True for prices, benchmarks, rankings, version numbers, and other time-sensitive claims."
+    },
+    "needs_recheck_after": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Required for volatile claims; date after which the claim must be rechecked."
+    },
+    "review_status": {
+      "enum": [
+        "Active",
+        "Quarantined",
+        "Needs human review"
+      ]
+    },
+    "quarantine_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "research_question_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^S[0-9]+$"
+      }
+    },
+    "evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^E[0-9]+$"
+      }
+    },
+    "original_url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_title": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "supporting_quote": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Exact quotation, or null when no direct quotation is available; explain the limitation in the rationale."
+    },
+    "publication_date": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "modification_date": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "retrieval_timestamp": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "ISO 8601 timestamp for retrieval."
+    },
+    "document_location": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Page, section, table, figure, or other precise location."
+    },
+    "page": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "paragraph": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "archived_or_captured_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Archived URL, capture path, or content reference where permitted."
+    },
+    "source_independence_cluster_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "supporting_evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^E[0-9]+$"
+      }
+    },
+    "contradicting_evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^E[0-9]+$"
+      }
+    },
+    "supporting_evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "contradictory_evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence_confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Confidence in a specific evidence item's authenticity and relevance to this claim, not confidence in the overall claim."
+    },
+    "evidence_confidence_rationale": {
+      "type": "string"
+    },
+    "claim_confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Deterministic rubric-based confidence that the claim is true within its stated scope and as-of date. This is not a calibrated probability and not confidence in the verdict label."
+    },
+    "claim_confidence_rationale": {
+      "type": "string"
+    },
+    "verdict_confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Optional separate confidence in the assigned verdict label; it must have its own rationale and must not be inferred from claim_confidence."
+    },
+    "verdict_confidence_rationale": {
+      "type": "string"
+    },
+    "confidence_rubric_version": {
+      "type": "string"
+    },
+    "confidence_rules_fired": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rule",
+          "points",
+          "detail"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "points": {
+            "type": "number"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "verification_status": {
+      "enum": [
+        "Confirmed",
+        "Single Source",
+        "Disputed",
+        "Rejected",
+        "Unverified"
+      ]
+    },
+    "verdict_rationale": {
+      "type": "string"
+    },
+    "verification_history": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/verificationRecord"
+      }
+    },
+    "verification_agent_outputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/verificationRecord"
+      }
+    },
+    "numerical_audit_status": {
+      "enum": [
+        "N/A",
+        "Not attempted",
+        "Passed",
+        "Failed",
+        "Incomplete"
+      ],
+      "description": "N/A is required for non-numeric claims unless numerical_audit_required is true."
+    },
+    "numerical_audit": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "performed": {
+          "type": "boolean"
+        },
+        "passed": {
+          "type": "boolean",
+          "description": "True only when independent recalculation or reproduction completed with no discrepancies."
+        },
+        "formulas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "recalculated_values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "discrepancies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reproduction_status": {
+          "enum": [
+            "Not attempted",
+            "Reported only",
+            "Independently recalculated",
+            "Independently reproduced"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "human_review_history": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reviewRecord"
+      }
+    },
+    "related_claim_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^C[0-9]+$"
+      }
+    },
+    "depends_on_claim_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^C[0-9]+$"
+      }
+    },
+    "dependency_type": {
+      "enum": [
+        "supports",
+        "requires",
+        "contradicts",
+        "qualifies"
+      ]
+    },
+    "re_evaluation_required": {
+      "type": "boolean"
+    },
+    "schema_version": {
+      "type": "string",
+      "description": "State record schema version; added by the storage layer and migration command."
+    },
+    "freshness_category": {
+      "type": "string",
+      "description": "Optional freshness rule key such as price, numeric, software_feature, definitional, or historical."
+    },
+    "skill_version": {
+      "type": "string"
+    },
+    "rubric_version": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "verificationRecord": {
+      "type": "object",
+      "required": [
+        "timestamp",
+        "agent_role",
+        "action",
+        "result"
+      ],
+      "properties": {
+        "timestamp": {
+          "type": "string"
+        },
+        "agent_role": {
+          "type": "string"
+        },
+        "agent_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "action": {
+          "type": "string"
+        },
+        "result": {
+          "type": "string"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^E[0-9]+$"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "reviewRecord": {
+      "type": "object",
+      "required": [
+        "timestamp",
+        "action"
+      ],
+      "properties": {
+        "timestamp": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "reviewer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "previous_verdict": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "new_verdict": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

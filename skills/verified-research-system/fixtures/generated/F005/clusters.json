@@ -1,0 +1,70 @@
+{
+  "citation_cycles": [
+    [
+      "S003",
+      "S004",
+      "S003"
+    ]
+  ],
+  "cluster_reasons": {
+    "S001": [],
+    "S002": [],
+    "S003": [
+      "circular citation: S003 -> S004 -> S003"
+    ],
+    "S004": [
+      "circular citation: S003 -> S004 -> S003"
+    ]
+  },
+  "clusters": [
+    {
+      "cluster_id": "CL001",
+      "quarantined": false,
+      "reasons": [],
+      "shared_origin": [],
+      "source_ids": [
+        "S001"
+      ]
+    },
+    {
+      "cluster_id": "CL002",
+      "quarantined": false,
+      "reasons": [],
+      "shared_origin": [],
+      "source_ids": [
+        "S002"
+      ]
+    },
+    {
+      "cluster_id": "QUARANTINE",
+      "quarantined": true,
+      "reasons": [
+        "circular citation: S003 -> S004 -> S003"
+      ],
+      "shared_origin": [
+        "circular citation: S003 -> S004 -> S003"
+      ],
+      "source_ids": [
+        "S003",
+        "S004"
+      ]
+    }
+  ],
+  "quarantined_source_ids": [
+    "S003",
+    "S004"
+  ],
+  "source_cluster_map": {
+    "S001": "CL001",
+    "S002": "CL002",
+    "S003": "QUARANTINE",
+    "S004": "QUARANTINE"
+  },
+  "source_tier_reasons": {
+    "S001": "Official technical documentation within its stated scope",
+    "S002": "Untrusted injected content; no confirmation value",
+    "S003": "Secondary article; shared-origin and primary-source review required",
+    "S004": "Secondary article; shared-origin and primary-source review required"
+  },
+  "text_overlaps": []
+}

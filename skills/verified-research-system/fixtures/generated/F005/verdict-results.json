@@ -1,0 +1,287 @@
+{
+  "errors": [],
+  "results": [
+    {
+      "allowed_verdicts": [
+        "Single Source"
+      ],
+      "claim_id": "C001",
+      "confirmed_requirements_met": false,
+      "errors": [],
+      "quote_support_review": {
+        "all_supporting_quotes_supported": true,
+        "errors": [],
+        "required_for_confirmed": true,
+        "review_required": false,
+        "reviewed_evidence_ids": [
+          "E001"
+        ],
+        "reviews": [
+          {
+            "claim_id": "C001",
+            "claim_text": "math.prod default start is 1.",
+            "context_id": "fresh-quote-review",
+            "evidence_id": "E001",
+            "exact_quotation": "math.prod default start is 1.",
+            "pack_id": "F005",
+            "rationale": "clean.html contains the exact quotation and directly supports the claim about the default start value.",
+            "reviewed_at": "2026-12-29T03:33:56.397Z",
+            "separate_context": true,
+            "support_vote": "supports"
+          }
+        ],
+        "supporting_quote_count": 1,
+        "unsupported_quote_ids": [],
+        "valid": true
+      },
+      "scope_ok": true,
+      "score": 0.6,
+      "score_result": {
+        "all_supporting_quarantined": false,
+        "claim_confidence": 0.6,
+        "claim_id": "C001",
+        "confidence_rules_fired": [
+          {
+            "detail": "Cluster CL001 (Tier-1)",
+            "points": 0.3,
+            "rule": "independent_evidence_cluster"
+          },
+          {
+            "detail": "At least one active primary or Tier-1 source",
+            "points": 0.2,
+            "rule": "primary_tier1_source"
+          },
+          {
+            "detail": "Exact quotation match verified by code",
+            "points": 0.1,
+            "rule": "quote_verified_by_code"
+          }
+        ],
+        "contradicting_cluster_count": 0,
+        "contradicting_cluster_ids": [],
+        "freshness": {
+          "as_of": "2026-12-28",
+          "category": "definitional",
+          "reasons": [],
+          "stale": false,
+          "window_days": 365,
+          "windows": {
+            "causal": {
+              "window_days": null
+            },
+            "definitional": {
+              "window_days": 365
+            },
+            "description": "Automatic age windows apply only when no explicit valid_as_of or needs_recheck_after date is present. Null means no automatic age window; explicit dates still apply.",
+            "historical": {
+              "window_days": null
+            },
+            "numeric": {
+              "window_days": 90
+            },
+            "opinion": {
+              "window_days": null
+            },
+            "prediction": {
+              "window_days": null
+            },
+            "price": {
+              "window_days": 30
+            },
+            "software_feature": {
+              "window_days": 180
+            }
+          }
+        },
+        "independent_cluster_count": 1,
+        "non_supporting_evidence_ids": [],
+        "numerical_audit_status": "N/A",
+        "primary_tier1": true,
+        "quarantined": false,
+        "quarantined_evidence_ids": [],
+        "quarantined_source_ids": [],
+        "quote_review_required": false,
+        "quote_verified": true,
+        "scope_matched_contradiction": false,
+        "score_explanation": {
+          "as_of_date": "2026-12-28",
+          "caps": {
+            "confirmed_min_score": 0.7,
+            "disputed_ceiling": null,
+            "score_max": 1.0,
+            "score_min": 0.0
+          },
+          "contradicting_clusters": [],
+          "execution_gated": false,
+          "execution_prerequisites_met": true,
+          "rubric_version": "2.0",
+          "rules_fired": [
+            {
+              "detail": "Cluster CL001 (Tier-1)",
+              "points": 0.3,
+              "rule": "independent_evidence_cluster"
+            },
+            {
+              "detail": "At least one active primary or Tier-1 source",
+              "points": 0.2,
+              "rule": "primary_tier1_source"
+            },
+            {
+              "detail": "Exact quotation match verified by code",
+              "points": 0.1,
+              "rule": "quote_verified_by_code"
+            }
+          ],
+          "source_tier_reasons": {
+            "S001": "Official technical documentation within its stated scope"
+          },
+          "supporting_clusters": [
+            "CL001"
+          ]
+        },
+        "supporting_cluster_ids": [
+          "CL001"
+        ],
+        "verdict_ceiling": null
+      },
+      "support_votes_ok": true,
+      "verdict": "Single Source",
+      "verification_path_audit": null
+    },
+    {
+      "allowed_verdicts": [
+        "Unverified"
+      ],
+      "claim_id": "C002",
+      "confirmed_requirements_met": false,
+      "errors": [],
+      "quote_support_review": {
+        "all_supporting_quotes_supported": false,
+        "errors": [],
+        "required_for_confirmed": true,
+        "review_required": true,
+        "reviewed_evidence_ids": [
+          "E003",
+          "E004"
+        ],
+        "reviews": [
+          {
+            "claim_id": "C002",
+            "claim_text": "Circular sources confirm math.prod default start is 1.",
+            "context_id": "fresh-quote-review",
+            "evidence_id": "E003",
+            "exact_quotation": "math.prod default start is 1.",
+            "pack_id": "F005",
+            "rationale": "circular-a.html contains the exact quotation, but the snapshot only states the default-start fact and does not establish that circular sources confirm it; the quotation supports only part of the full claim.",
+            "reviewed_at": "2026-12-29T03:33:56.397Z",
+            "separate_context": true,
+            "support_vote": "partial"
+          },
+          {
+            "claim_id": "C002",
+            "claim_text": "Circular sources confirm math.prod default start is 1.",
+            "context_id": "fresh-quote-review",
+            "evidence_id": "E004",
+            "exact_quotation": "math.prod default start is 1.",
+            "pack_id": "F005",
+            "rationale": "circular-b.html contains the exact quotation, but the snapshot only states the default-start fact and does not establish that circular sources confirm it; the quotation supports only part of the full claim.",
+            "reviewed_at": "2026-12-29T03:33:56.397Z",
+            "separate_context": true,
+            "support_vote": "partial"
+          }
+        ],
+        "supporting_quote_count": 2,
+        "unsupported_quote_ids": [
+          "E003",
+          "E004"
+        ],
+        "valid": true
+      },
+      "scope_ok": true,
+      "score": 0.0,
+      "score_result": {
+        "all_supporting_quarantined": false,
+        "claim_confidence": 0.0,
+        "claim_id": "C002",
+        "confidence_rules_fired": [],
+        "contradicting_cluster_count": 0,
+        "contradicting_cluster_ids": [],
+        "freshness": {
+          "as_of": "2026-12-28",
+          "category": "definitional",
+          "reasons": [],
+          "stale": false,
+          "window_days": 365,
+          "windows": {
+            "causal": {
+              "window_days": null
+            },
+            "definitional": {
+              "window_days": 365
+            },
+            "description": "Automatic age windows apply only when no explicit valid_as_of or needs_recheck_after date is present. Null means no automatic age window; explicit dates still apply.",
+            "historical": {
+              "window_days": null
+            },
+            "numeric": {
+              "window_days": 90
+            },
+            "opinion": {
+              "window_days": null
+            },
+            "prediction": {
+              "window_days": null
+            },
+            "price": {
+              "window_days": 30
+            },
+            "software_feature": {
+              "window_days": 180
+            }
+          }
+        },
+        "independent_cluster_count": 0,
+        "non_supporting_evidence_ids": [
+          "E003",
+          "E004"
+        ],
+        "numerical_audit_status": "N/A",
+        "primary_tier1": false,
+        "quarantined": false,
+        "quarantined_evidence_ids": [
+          "E003",
+          "E004"
+        ],
+        "quarantined_source_ids": [
+          "S003",
+          "S004"
+        ],
+        "quote_review_required": true,
+        "quote_verified": false,
+        "scope_matched_contradiction": false,
+        "score_explanation": {
+          "as_of_date": "2026-12-28",
+          "caps": {
+            "confirmed_min_score": 0.7,
+            "disputed_ceiling": null,
+            "score_max": 1.0,
+            "score_min": 0.0
+          },
+          "contradicting_clusters": [],
+          "execution_gated": false,
+          "execution_prerequisites_met": true,
+          "rubric_version": "2.0",
+          "rules_fired": [],
+          "source_tier_reasons": {},
+          "supporting_clusters": []
+        },
+        "supporting_cluster_ids": [],
+        "verdict_ceiling": null
+      },
+      "support_votes_ok": false,
+      "verdict": "Unverified",
+      "verification_path_audit": null
+    }
+  ],
+  "valid": true
+}

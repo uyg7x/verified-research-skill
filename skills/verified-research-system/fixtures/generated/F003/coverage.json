@@ -1,0 +1,14 @@
+{
+  "answered_questions": 1,
+  "coverage_percentage": 100.0,
+  "errors": [],
+  "final_states": {
+    "Q1": "Answered"
+  },
+  "limitations": [
+    "Q1: contradictory evidence"
+  ],
+  "total_questions": 1,
+  "unanswered_questions": 0,
+  "valid": true
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Independent quotation support review",
+  "type": "object",
+  "required": ["version", "reviews"],
+  "properties": {
+    "version": {"enum": ["1.0"]},
+    "reviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["pack_id", "claim_id", "evidence_id", "claim_text", "exact_quotation", "support_vote", "rationale", "context_id", "separate_context", "reviewed_at"],
+        "properties": {
+          "pack_id": {"type": "string", "minLength": 1},
+          "claim_id": {"type": "string", "pattern": "^C[0-9]+$"},
+          "evidence_id": {"type": ["string", "null"], "pattern": "^E[0-9]+$"},
+          "claim_text": {"type": "string", "minLength": 1},
+          "exact_quotation": {"type": "string", "minLength": 1},
+          "support_vote": {"enum": ["supports", "partial", "unrelated"]},
+          "rationale": {"type": "string", "minLength": 1},
+          "context_id": {"type": "string", "minLength": 1},
+          "separate_context": {"type": "boolean"},
+          "reviewed_at": {"type": "string", "description": "Timezone-bearing ISO 8601 review timestamp."}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

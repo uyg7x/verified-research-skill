@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Claim-specific research evidence",
+  "type": "object",
+  "required": [
+    "evidence_id",
+    "claim_id",
+    "source_id",
+    "evidence_type",
+    "support_or_contradiction",
+    "retrieved_at",
+    "evidence_confidence",
+    "evidence_confidence_rationale"
+  ],
+  "properties": {
+    "evidence_id": {
+      "type": "string",
+      "pattern": "^E[0-9]+$"
+    },
+    "claim_id": {
+      "type": "string",
+      "pattern": "^C[0-9]+$"
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^S[0-9]+$"
+    },
+    "original_url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "archived_or_captured_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "exact_quotation": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "page": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "paragraph": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "section": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "table_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "figure_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "evidence_type": {
+      "enum": [
+        "exact_quotation",
+        "paraphrase",
+        "table",
+        "figure",
+        "dataset",
+        "benchmark",
+        "source_code",
+        "other"
+      ]
+    },
+    "support_or_contradiction": {
+      "enum": [
+        "supports",
+        "contradicts",
+        "qualifies",
+        "neutral"
+      ]
+    },
+    "evidence_confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Confidence in this evidence item's authenticity and relevance to the specific claim."
+    },
+    "evidence_confidence_rationale": {
+      "type": "string"
+    },
+    "independence_cluster_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "content_hash": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "capture_method": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "related_evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^E[0-9]+$"
+      }
+    },
+    "notes": {
+      "type": "string"
+    },
+    "tier": {
+      "type": "string"
+    },
+    "quarantine": {
+      "type": "boolean"
+    },
+    "scope_match": {
+      "enum": [
+        "match",
+        "mismatch",
+        "unknown"
+      ]
+    },
+    "qualifiers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "valid_as_of": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "volatile": {
+      "type": "boolean"
+    },
+    "needs_recheck_after": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sha256": {
+      "type": "string"
+    },
+    "fetched_at": {
+      "type": "string"
+    },
+    "final_url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "redirect_chain": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "scope_details": {
+      "type": "object",
+      "description": "Structured time, place, version, population, conditions, hardware, workload, region, or timeframe values used for scope comparison."
+    },
+    "schema_version": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

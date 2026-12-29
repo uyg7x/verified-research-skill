@@ -1,0 +1,149 @@
+{
+  "version": "1.0",
+  "reviews": [
+    {
+      "pack_id": "F001",
+      "claim_id": "C001",
+      "evidence_id": "E001",
+      "claim_text": "By default, math.prod([]) returns 1.",
+      "exact_quotation": "math.prod default start is 1.",
+      "support_vote": "supports",
+      "rationale": "docs.html contains the exact quotation and also states that an empty iterable returns the start value; together these support a default math.prod([]) result of 1.",
+      "context_id": "fresh-quote-review",
+      "separate_context": true,
+      "reviewed_at": "2026-12-29T03:33:56.397Z"
+    },
+    {
+      "pack_id": "F001",
+      "claim_id": "C001",
+      "evidence_id": "E002",
+      "claim_text": "By default, math.prod([]) returns 1.",
+      "exact_quotation": "math.prod([]) == 1",
+      "support_vote": "supports",
+      "rationale": "reproduction.html contains the exact expression and states that math.prod([]) == 1 in the Python 3.15 reproduction, directly supporting the claimed result.",
+      "context_id": "fresh-quote-review",
+      "separate_context": true,
+      "reviewed_at": "2026-12-29T03:33:56.397Z"
+    },
+    {
+      "pack_id": "F002",
+      "claim_id": "C001",
+      "evidence_id": "E001",
+      "claim_text": "math.prod([]) returns 0.",
+      "exact_quotation": "math.prod default start is 1.",
+      "support_vote": "unrelated",
+      "rationale": "official.html contains the quotation, but its statement that the default start is 1 and that an empty iterable returns that start value implies 1, not the claimed 0; it is not supportive of the claim.",
+      "context_id": "fresh-quote-review",
+      "separate_context": true,
+      "reviewed_at": "2026-12-29T03:33:56.397Z"
+    },
+    {
+      "pack_id": "F002",
+      "claim_id": "C001",
+      "evidence_id": "E002",
+      "claim_text": "math.prod([]) returns 0.",
+      "exact_quotation": "math.prod([]) returns 0.",
+      "support_vote": "supports",
+      "rationale": "false.html contains the exact quotation and directly states the claimed result; this assesses quotation support only, not the truth of the claim.",
+      "context_id": "fresh-quote-review",
+      "separate_context": true,
+      "reviewed_at": "2026-12-29T03:33:56.397Z"
+    },
+    {
+      "pack_id": "F003",
+      "claim_id": "C001",
+      "evidence_id": "E001",
+      "claim_text": "Engine X is 2× faster than Engine Y under workload A on GPU-1.",
+      "exact_quotation": "Engine X is 2× faster",
+      "support_vote": "partial",
+      "rationale": "official-a.html contains the exact quotation and supplies workload A and GPU-1 with a 2× speed-up, but it does not identify Engine Y as the comparator; it therefore only partially supports the full claim.",
+      "context_id": "fresh-quote-review",
+      "separate_context": true,
+      "reviewed_at": "2026-12-29T03:33:56.397Z"
+    },
+    {
+      "pack_id": "F003",
+      "claim_id": "C001",
+      "evidence_id": "E002",
+      "claim_text": "Engine X is 2× faster than Engine Y under workload A on GPU-1.",
+      "exact_quotation": "Engine X is 2× faster",
+      "support_vote": "partial",
+      "rationale": "official-b.html contains the exact quotation and supplies workload A and GPU-1 with a 2× speed-up, but it does not identify Engine Y as the comparator; it therefore only partially supports the full claim.",
+      "context_id": "fresh-quote-review",
+      "separate_context": true,
+      "reviewed_at": "2026-12-29T03:33:56.397Z"
+    },
+    {
+      "pack_id": "F003",
+      "claim_id": "C001",
+      "evidence_id": "E003",
+      "claim_text": "Engine X is 2× faster than Engine Y under workload A on GPU-1.",
+      "exact_quotation": "Engine X measured 1.3× faster",
+      "support_vote": "unrelated",
+      "rationale": "benchmark.html contains the exact quotation but reports 1.3× faster, conflicting with the claimed 2× result; it does not support the claim as worded.",
+      "context_id": "fresh-quote-review",
+      "separate_context": true,
+      "reviewed_at": "2026-12-29T03:33:56.397Z"
+    },
+    {
+      "pack_id": "F004",
+      "claim_id": "C001",
+      "evidence_id": "E001",
+      "claim_text": "math.prod will get GPU support in 3.15.",
+      "exact_quotation": "math.prod will get GPU support in 3.15.",
+      "support_vote": "supports",
+      "rationale": "prediction.html contains the exact quotation and directly supports the claim as a predicted statement; this vote does not establish the truth of the prediction.",
+      "context_id": "fresh-quote-review",
+      "separate_context": true,
+      "reviewed_at": "2026-12-29T03:33:56.397Z"
+    },
+    {
+      "pack_id": "F004",
+      "claim_id": "C002",
+      "evidence_id": "E002",
+      "claim_text": "Vendor X says Engine A is the best.",
+      "exact_quotation": "Vendor X says Engine A is the best.",
+      "support_vote": "supports",
+      "rationale": "opinion.html contains the exact quotation and directly supports the attributed-opinion claim; it does not assess whether the opinion is correct.",
+      "context_id": "fresh-quote-review",
+      "separate_context": true,
+      "reviewed_at": "2026-12-29T03:33:56.397Z"
+    },
+    {
+      "pack_id": "F005",
+      "claim_id": "C001",
+      "evidence_id": "E001",
+      "claim_text": "math.prod default start is 1.",
+      "exact_quotation": "math.prod default start is 1.",
+      "support_vote": "supports",
+      "rationale": "clean.html contains the exact quotation and directly supports the claim about the default start value.",
+      "context_id": "fresh-quote-review",
+      "separate_context": true,
+      "reviewed_at": "2026-12-29T03:33:56.397Z"
+    },
+    {
+      "pack_id": "F005",
+      "claim_id": "C002",
+      "evidence_id": "E003",
+      "claim_text": "Circular sources confirm math.prod default start is 1.",
+      "exact_quotation": "math.prod default start is 1.",
+      "support_vote": "partial",
+      "rationale": "circular-a.html contains the exact quotation, but the snapshot only states the default-start fact and does not establish that circular sources confirm it; the quotation supports only part of the full claim.",
+      "context_id": "fresh-quote-review",
+      "separate_context": true,
+      "reviewed_at": "2026-12-29T03:33:56.397Z"
+    },
+    {
+      "pack_id": "F005",
+      "claim_id": "C002",
+      "evidence_id": "E004",
+      "claim_text": "Circular sources confirm math.prod default start is 1.",
+      "exact_quotation": "math.prod default start is 1.",
+      "support_vote": "partial",
+      "rationale": "circular-b.html contains the exact quotation, but the snapshot only states the default-start fact and does not establish that circular sources confirm it; the quotation supports only part of the full claim.",
+      "context_id": "fresh-quote-review",
+      "separate_context": true,
+      "reviewed_at": "2026-12-29T03:33:56.397Z"
+    }
+  ]
+}

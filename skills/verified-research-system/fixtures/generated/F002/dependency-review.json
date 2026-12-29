@@ -1,0 +1,17 @@
+{
+  "audit": {
+    "cycles": [],
+    "errors": [],
+    "re_evaluation_required": [
+      "C002"
+    ],
+    "valid": true
+  },
+  "events": [
+    {
+      "action": "re-evaluation-required",
+      "claim_id": "C002",
+      "timestamp": "2026-12-28T00:00:00Z"
+    }
+  ]
+}

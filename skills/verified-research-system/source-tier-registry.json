@@ -1,0 +1,38 @@
+{
+  "version": "1.0",
+  "tiers": {
+    "Tier-1": {
+      "description": "Government primary data, original academic studies, and official technical documentation",
+      "typical_priority": "very high for the claims within their actual scope"
+    },
+    "Tier-2": {
+      "description": "University research, established journalism, and other reputable secondary analysis",
+      "typical_priority": "high to medium-high depending on claim relevance"
+    },
+    "Tier-3": {
+      "description": "Industry publications and independent blogs",
+      "typical_priority": "medium to variable; assess conflicts of interest"
+    },
+    "Discovery only": {
+      "description": "Forums and social media",
+      "typical_priority": "leads only unless original evidence is located"
+    },
+    "Quarantine": {
+      "description": "Circular citations, suspected AI content farms, failed quote verification, or other integrity failures",
+      "typical_priority": "zero confirmation value"
+    }
+  },
+  "authority_and_reproduction": {
+    "same_authority": "Sources sharing authority_id or project_id form one authority cluster when they are documentation, source code, release notes, or What's New artifacts.",
+    "reproduction": "Independent reproduction creates a separate REP cluster. Environment fidelity exact maps to Tier-1, close to Tier-2, partial to Tier-3, and unknown to Unrated. Reproduction scope is limited to the tested version and platform.",
+    "independent_execution": "Independent execution or third-party measurement receives a separate REP cluster even for the same project."
+  },
+  "independence_signals": {
+    "same_wire": "Sources using the same wire such as AP, Reuters, or ANI are one underlying evidence cluster.",
+    "same_press_release": "Sources sharing a press-release identifier or verbatim press release are one cluster.",
+    "same_doi": "Sources sharing a DOI or original report are one cluster.",
+    "near_duplicate_threshold": 0.95,
+    "citation_cycles": "Circular citations such as A cites B and B cites A are quarantined.",
+    "ai_generated_content_farms": "Suspected AI-generated content farms are quarantined and receive zero confirmation value."
+  }
+}

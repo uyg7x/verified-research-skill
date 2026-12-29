@@ -1,0 +1,19 @@
+[
+  {
+    "claim_id": "C001",
+    "evidence_id": "E001",
+    "method": "exact",
+    "quarantine_required": false,
+    "score": 1.0,
+    "status": "match",
+    "verified": true
+  },
+  {
+    "claim_id": "C002",
+    "method": "exact",
+    "quarantine_required": false,
+    "score": 1.0,
+    "status": "match",
+    "verified": true
+  }
+]

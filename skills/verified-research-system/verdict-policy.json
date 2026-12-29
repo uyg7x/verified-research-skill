@@ -1,0 +1,32 @@
+{
+  "version": "1.0",
+  "low_confidence_threshold": 0.6,
+  "executive_summary_rule": "Only Confirmed claims may appear in the executive summary without qualification. Every other verdict is excluded from the executive summary and must be labeled in the detailed report.",
+  "verdicts": {
+    "Confirmed": {
+      "executive_summary": "include",
+      "report": "include",
+      "human_review": false
+    },
+    "Single Source": {
+      "executive_summary": "exclude",
+      "report": "flag",
+      "human_review": true
+    },
+    "Disputed": {
+      "executive_summary": "exclude",
+      "report": "flag",
+      "human_review": true
+    },
+    "Rejected": {
+      "executive_summary": "exclude",
+      "report": "include",
+      "human_review": false
+    },
+    "Unverified": {
+      "executive_summary": "exclude",
+      "report": "flag",
+      "human_review": true
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Logged research agent job",
+  "type": "object",
+  "required": ["schema_version", "job_id", "role", "context_id", "separate_context", "delegated", "status", "timestamp"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "job_id": {"type": "string", "minLength": 1},
+    "role": {"type": "string", "minLength": 1},
+    "agent_id": {"type": ["string", "null"]},
+    "context_id": {"type": "string", "minLength": 1},
+    "separate_context": {"type": "boolean"},
+    "context_isolation_verified": {
+      "type": "boolean",
+      "description": "True only when an independent review context was actually isolated and verified"
+    },
+    "delegated": {"type": "boolean"},
+    "status": {"type": "string", "minLength": 1},
+    "timestamp": {"type": "string", "description": "Timezone-bearing ISO 8601 timestamp, normalized to UTC."}
+  },
+  "additionalProperties": true
+}

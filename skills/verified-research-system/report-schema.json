@@ -1,0 +1,542 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Verified research report",
+  "type": "object",
+  "required": [
+    "report_id",
+    "topic",
+    "methodology",
+    "research_questions",
+    "claims",
+    "sources",
+    "evidence",
+    "coverage_audit",
+    "limitations",
+    "unanswered_questions",
+    "stop_reason",
+    "generated_at"
+  ],
+  "properties": {
+    "report_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "topic": {
+      "type": "string",
+      "minLength": 1
+    },
+    "methodology": {
+      "type": "string",
+      "minLength": 1
+    },
+    "research_questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "question_id",
+          "question_text",
+          "status"
+        ],
+        "properties": {
+          "question_id": {
+            "type": "string"
+          },
+          "question_text": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "Not investigated",
+              "Investigated",
+              "Answered",
+              "Unanswered",
+              "Skipped"
+            ]
+          },
+          "answer_claim_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^C[0-9]+$"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "claim-schema.json"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "source-schema.json"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "evidence-schema.json"
+      }
+    },
+    "coverage_audit": {
+      "type": "object",
+      "required": [
+        "total_questions",
+        "investigated_questions",
+        "answered_questions",
+        "unanswered_questions",
+        "coverage_percentage",
+        "missing_tasks",
+        "insufficient_evidence_questions",
+        "skipped_questions"
+      ],
+      "properties": {
+        "total_questions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "investigated_questions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "answered_questions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unanswered_questions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "coverage_percentage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "missing_tasks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "insufficient_evidence_questions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "skipped_questions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "reproduction_summary": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "claim_id",
+          "status",
+          "details"
+        ],
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "pattern": "^C[0-9]+$"
+          },
+          "status": {
+            "enum": [
+              "Not attempted",
+              "Reported only",
+              "Independently recalculated",
+              "Independently reproduced"
+            ]
+          },
+          "details": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "entity_resolution": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "canonical_entity_id",
+          "aliases",
+          "confidence",
+          "notes"
+        ],
+        "properties": {
+          "canonical_entity_id": {
+            "type": "string"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "visual_provenance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "visual_id",
+          "type",
+          "caption",
+          "related_claim_ids"
+        ],
+        "properties": {
+          "visual_id": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "Original research image",
+              "Extracted PDF figure",
+              "AI-generated diagram",
+              "Other"
+            ]
+          },
+          "source_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "creator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attribution_requirements": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "caption": {
+            "type": "string"
+          },
+          "related_claim_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^C[0-9]+$"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "quality_audit": {
+      "type": "object",
+      "required": [
+        "status",
+        "issues"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "BLOCKED",
+            "INCOMPLETE"
+          ]
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "stop_reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "budget_consumption": {
+      "type": "object",
+      "properties": {
+        "time_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "search_requests": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pages_extracted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_parallel_agents": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "expansion_depth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "llm_expenditure": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "human_review_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "timestamp",
+          "action"
+        ],
+        "properties": {
+          "timestamp": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "reviewer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unanswered_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "string"
+    },
+    "verdict_policy": {
+      "type": "object"
+    },
+    "claims_jsonl": {
+      "type": "string",
+      "description": "Path to the machine-readable claims JSONL emitted alongside this report."
+    },
+    "citation_audit": {
+      "type": "object",
+      "properties": {
+        "checked_urls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "valid_urls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "citation_validity_percentage": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "number_checks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "confidence_rubric_version": {
+      "type": "string"
+    },
+    "debate_audit": {
+      "type": "object"
+    },
+    "numbers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "claim_id",
+          "value",
+          "unit"
+        ],
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "pattern": "^C[0-9]+$"
+          },
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "audited_value": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "coverage_limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "skill_version": {
+      "type": "string"
+    },
+    "rubric_version": {
+      "type": "string"
+    },
+    "run_metrics": {
+      "type": "object",
+      "properties": {
+        "llm_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens_in": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tokens_out": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "searches": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fetches": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wall_time_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cost": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "verified_claims": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cost_per_verified_claim": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "evaluation": {
+      "type": "object",
+      "description": "Optional measured verdict accuracy, citation validity, false confirmation rate, calibration error, and cost metrics."
+    },
+    "run_diff": {
+      "type": "object",
+      "properties": {
+        "added": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unchanged": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

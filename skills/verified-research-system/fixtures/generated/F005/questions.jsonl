@@ -1,0 +1,2 @@
+{"answer_claim_ids": ["C001"], "question_id": "Q1", "question_text": "What is the default math.prod start value?", "schema_version": "1.0", "status": "Answered"}
+{"answer_claim_ids": ["C002"], "question_id": "Q2", "question_text": "Do circular sources independently confirm it?", "schema_version": "1.0", "status": "Investigated"}

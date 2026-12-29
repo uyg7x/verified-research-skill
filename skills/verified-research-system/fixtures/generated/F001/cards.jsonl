@@ -1,0 +1,2 @@
+{"claim_id": "C001", "cluster_id": "CL001", "date": "2026-12-28T00:00:00Z", "evidence_id": "E001", "relationship": "supports", "schema_version": "1.0", "source_id": "S001", "tier": "Tier-1", "url": "https://fixture.local/F001/docs.html"}
+{"claim_id": "C001", "cluster_id": "REP001", "date": "2026-12-28T00:00:00Z", "evidence_id": "E002", "relationship": "supports", "schema_version": "1.0", "source_id": "S002", "tier": "Unrated", "url": "https://fixture.local/F001/reproduction.html"}

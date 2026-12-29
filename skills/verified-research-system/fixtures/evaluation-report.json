@@ -1,0 +1,90 @@
+{
+  "all_expected_passed": true,
+  "evaluation_id": "FIXTURE-SUITE-001",
+  "execution_mode": "sequential fixture judge with deterministic enforcement gates",
+  "live_llm_fixtures_executed": 5,
+  "metrics": {
+    "cost": null,
+    "cost_per_verified_claim": null,
+    "cost_status": "unavailable",
+    "cost_status_reason": "No provider usage and price meter is configured",
+    "fetches": 13,
+    "llm_calls": 1,
+    "note": "Recorded calls are one sequential fixture judge and one independent quote-support review. Token and monetary cost meters are unavailable.",
+    "quote_support_llm_calls": 1,
+    "searches": 0,
+    "tokens_in": null,
+    "tokens_out": null,
+    "total_llm_calls": 2,
+    "verified_claims": 4,
+    "wall_time_scope": "fixture_runner execution only; not the independent review latency",
+    "wall_time_seconds": 0.547
+  },
+  "note": "Local fixture evidence, pre-existing sequential judgments, and independent quote-support reviews were evaluated by deterministic gates. This is not an autonomous 21-agent run or a general accuracy benchmark.",
+  "packs": [
+    {
+      "pack_id": "F001",
+      "passed": true,
+      "scores": {
+        "C001": 1.0
+      },
+      "verdicts": {
+        "C001": "Confirmed"
+      }
+    },
+    {
+      "pack_id": "F002",
+      "passed": true,
+      "scores": {
+        "C001": 0.0,
+        "C002": 0.0
+      },
+      "verdicts": {
+        "C001": "Rejected",
+        "C002": "Unverified"
+      }
+    },
+    {
+      "pack_id": "F003",
+      "passed": true,
+      "scores": {
+        "C001": 0.0
+      },
+      "verdicts": {
+        "C001": "Disputed"
+      }
+    },
+    {
+      "pack_id": "F004",
+      "passed": true,
+      "scores": {
+        "C001": 0.2,
+        "C002": 0.2
+      },
+      "verdicts": {
+        "C001": "Unverified",
+        "C002": "Unverified"
+      }
+    },
+    {
+      "pack_id": "F005",
+      "passed": true,
+      "scores": {
+        "C001": 0.6,
+        "C002": 0.0
+      },
+      "verdicts": {
+        "C001": "Single Source",
+        "C002": "Unverified"
+      }
+    }
+  ],
+  "skipped_fixtures": 0,
+  "verdicts_exercised": [
+    "Confirmed",
+    "Disputed",
+    "Rejected",
+    "Single Source",
+    "Unverified"
+  ]
+}

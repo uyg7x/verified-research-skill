@@ -1,0 +1,267 @@
+{
+  "errors": [],
+  "results": [
+    {
+      "allowed_verdicts": [
+        "Disputed",
+        "Rejected",
+        "Single Source",
+        "Unverified"
+      ],
+      "claim_id": "C001",
+      "confirmed_requirements_met": false,
+      "errors": [],
+      "quote_support_review": {
+        "all_supporting_quotes_supported": true,
+        "errors": [],
+        "required_for_confirmed": true,
+        "review_required": false,
+        "reviewed_evidence_ids": [
+          "E001",
+          "E002"
+        ],
+        "reviews": [
+          {
+            "claim_id": "C001",
+            "claim_text": "math.prod([]) returns 0.",
+            "context_id": "fresh-quote-review",
+            "evidence_id": "E001",
+            "exact_quotation": "math.prod default start is 1.",
+            "pack_id": "F002",
+            "rationale": "official.html contains the quotation, but its statement that the default start is 1 and that an empty iterable returns that start value implies 1, not the claimed 0; it is not supportive of the claim.",
+            "reviewed_at": "2026-12-29T03:33:56.397Z",
+            "separate_context": true,
+            "support_vote": "unrelated"
+          },
+          {
+            "claim_id": "C001",
+            "claim_text": "math.prod([]) returns 0.",
+            "context_id": "fresh-quote-review",
+            "evidence_id": "E002",
+            "exact_quotation": "math.prod([]) returns 0.",
+            "pack_id": "F002",
+            "rationale": "false.html contains the exact quotation and directly states the claimed result; this assesses quotation support only, not the truth of the claim.",
+            "reviewed_at": "2026-12-29T03:33:56.397Z",
+            "separate_context": true,
+            "support_vote": "supports"
+          }
+        ],
+        "supporting_quote_count": 1,
+        "unsupported_quote_ids": [],
+        "valid": true
+      },
+      "scope_ok": true,
+      "score": 0.0,
+      "score_result": {
+        "all_supporting_quarantined": false,
+        "claim_confidence": 0.0,
+        "claim_id": "C001",
+        "confidence_rules_fired": [
+          {
+            "detail": "Cluster CL002 (Tier-3)",
+            "points": 0.1,
+            "rule": "independent_evidence_cluster"
+          },
+          {
+            "detail": "Exact quotation match verified by code",
+            "points": 0.1,
+            "rule": "quote_verified_by_code"
+          },
+          {
+            "detail": "Scope-matched contradicting cluster: CL001",
+            "points": -0.25,
+            "rule": "contradicting_evidence_cluster"
+          }
+        ],
+        "contradicting_cluster_count": 1,
+        "contradicting_cluster_ids": [
+          "CL001"
+        ],
+        "freshness": {
+          "as_of": "2026-12-28",
+          "category": "numeric",
+          "reasons": [],
+          "stale": false,
+          "window_days": 90,
+          "windows": {
+            "causal": {
+              "window_days": null
+            },
+            "definitional": {
+              "window_days": 365
+            },
+            "description": "Automatic age windows apply only when no explicit valid_as_of or needs_recheck_after date is present. Null means no automatic age window; explicit dates still apply.",
+            "historical": {
+              "window_days": null
+            },
+            "numeric": {
+              "window_days": 90
+            },
+            "opinion": {
+              "window_days": null
+            },
+            "prediction": {
+              "window_days": null
+            },
+            "price": {
+              "window_days": 30
+            },
+            "software_feature": {
+              "window_days": 180
+            }
+          }
+        },
+        "independent_cluster_count": 1,
+        "non_supporting_evidence_ids": [],
+        "numerical_audit_status": "Not attempted",
+        "primary_tier1": false,
+        "quarantined": false,
+        "quarantined_evidence_ids": [],
+        "quarantined_source_ids": [],
+        "quote_review_required": false,
+        "quote_verified": true,
+        "scope_matched_contradiction": true,
+        "score_explanation": {
+          "as_of_date": "2026-12-28",
+          "caps": {
+            "confirmed_min_score": 0.7,
+            "disputed_ceiling": null,
+            "score_max": 1.0,
+            "score_min": 0.0
+          },
+          "contradicting_clusters": [
+            "CL001"
+          ],
+          "execution_gated": false,
+          "execution_prerequisites_met": true,
+          "rubric_version": "2.0",
+          "rules_fired": [
+            {
+              "detail": "Cluster CL002 (Tier-3)",
+              "points": 0.1,
+              "rule": "independent_evidence_cluster"
+            },
+            {
+              "detail": "Exact quotation match verified by code",
+              "points": 0.1,
+              "rule": "quote_verified_by_code"
+            },
+            {
+              "detail": "Scope-matched contradicting cluster: CL001",
+              "points": -0.25,
+              "rule": "contradicting_evidence_cluster"
+            }
+          ],
+          "source_tier_reasons": {
+            "S002": "Industry publication or independent blog; authority is variable"
+          },
+          "supporting_clusters": [
+            "CL002"
+          ]
+        },
+        "supporting_cluster_ids": [
+          "CL002"
+        ],
+        "verdict_ceiling": null
+      },
+      "support_votes_ok": true,
+      "verdict": "Rejected",
+      "verification_path_audit": null
+    },
+    {
+      "allowed_verdicts": [
+        "Unverified"
+      ],
+      "claim_id": "C002",
+      "confirmed_requirements_met": false,
+      "errors": [],
+      "quote_support_review": {
+        "all_supporting_quotes_supported": true,
+        "errors": [],
+        "required_for_confirmed": false,
+        "review_required": false,
+        "reviewed_evidence_ids": [],
+        "reviews": [],
+        "supporting_quote_count": 0,
+        "unsupported_quote_ids": [],
+        "valid": true
+      },
+      "scope_ok": false,
+      "score": 0.0,
+      "score_result": {
+        "all_supporting_quarantined": false,
+        "claim_confidence": 0.0,
+        "claim_id": "C002",
+        "confidence_rules_fired": [],
+        "contradicting_cluster_count": 0,
+        "contradicting_cluster_ids": [],
+        "freshness": {
+          "as_of": "2026-12-28",
+          "category": "definitional",
+          "reasons": [],
+          "stale": false,
+          "window_days": 365,
+          "windows": {
+            "causal": {
+              "window_days": null
+            },
+            "definitional": {
+              "window_days": 365
+            },
+            "description": "Automatic age windows apply only when no explicit valid_as_of or needs_recheck_after date is present. Null means no automatic age window; explicit dates still apply.",
+            "historical": {
+              "window_days": null
+            },
+            "numeric": {
+              "window_days": 90
+            },
+            "opinion": {
+              "window_days": null
+            },
+            "prediction": {
+              "window_days": null
+            },
+            "price": {
+              "window_days": 30
+            },
+            "software_feature": {
+              "window_days": 180
+            }
+          }
+        },
+        "independent_cluster_count": 0,
+        "non_supporting_evidence_ids": [],
+        "numerical_audit_status": "N/A",
+        "primary_tier1": false,
+        "quarantined": false,
+        "quarantined_evidence_ids": [],
+        "quarantined_source_ids": [],
+        "quote_review_required": true,
+        "quote_verified": false,
+        "scope_matched_contradiction": false,
+        "score_explanation": {
+          "as_of_date": "2026-12-28",
+          "caps": {
+            "confirmed_min_score": 0.7,
+            "disputed_ceiling": null,
+            "score_max": 1.0,
+            "score_min": 0.0
+          },
+          "contradicting_clusters": [],
+          "execution_gated": false,
+          "execution_prerequisites_met": true,
+          "rubric_version": "2.0",
+          "rules_fired": [],
+          "source_tier_reasons": {},
+          "supporting_clusters": []
+        },
+        "supporting_cluster_ids": [],
+        "verdict_ceiling": null
+      },
+      "support_votes_ok": true,
+      "verdict": "Unverified",
+      "verification_path_audit": null
+    }
+  ],
+  "valid": true
+}

@@ -1,0 +1,6 @@
+state/
+state-linux/
+__pycache__/
+*.pyc
+.env
+*.zip

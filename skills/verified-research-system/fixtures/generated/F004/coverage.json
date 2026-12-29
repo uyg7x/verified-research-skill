@@ -1,0 +1,16 @@
+{
+  "answered_questions": 2,
+  "coverage_percentage": 100.0,
+  "errors": [],
+  "final_states": {
+    "Q1": "Investigated",
+    "Q2": "Investigated"
+  },
+  "limitations": [
+    "Q1: insufficient evidence",
+    "Q2: insufficient evidence"
+  ],
+  "total_questions": 2,
+  "unanswered_questions": 0,
+  "valid": true
+}

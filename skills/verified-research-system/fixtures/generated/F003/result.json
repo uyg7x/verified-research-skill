@@ -1,0 +1,352 @@
+{
+  "claims": [
+    {
+      "claim_confidence": 0.0,
+      "claim_confidence_rationale": "numerical_audit_passed (+0.10); contradicting_evidence_cluster (-0.25)",
+      "claim_id": "C001",
+      "claim_text": "Engine X is 2× faster than Engine Y under workload A on GPU-1.",
+      "claim_type": "numeric",
+      "confidence_rubric_version": "2.0",
+      "confidence_rules_fired": [
+        {
+          "detail": "Numeric claim audit passed",
+          "points": 0.1,
+          "rule": "numerical_audit_passed"
+        },
+        {
+          "detail": "Scope-matched contradicting cluster: CL003",
+          "points": -0.25,
+          "rule": "contradicting_evidence_cluster"
+        }
+      ],
+      "contradicting_evidence_ids": [
+        "E003"
+      ],
+      "dispute_basis": "same_scope_conflict",
+      "document_location": "fixture",
+      "evidence_ids": [
+        "E001",
+        "E002",
+        "E003"
+      ],
+      "human_review_history": [],
+      "modification_date": null,
+      "needs_recheck_after": null,
+      "numerical_audit": {
+        "discrepancies": [],
+        "formulas": [
+          "reported ratio check"
+        ],
+        "inputs": [
+          "workload A",
+          "GPU-1"
+        ],
+        "passed": true,
+        "performed": true,
+        "recalculated_values": [
+          "2.0",
+          "1.3"
+        ],
+        "reproduction_status": "Independently recalculated"
+      },
+      "numerical_audit_status": "Passed",
+      "original_url": "https://fixture.local/F003/official-a.html",
+      "publication_date": null,
+      "research_question_id": "Q1",
+      "retrieval_timestamp": "2026-12-28T00:00:00Z",
+      "review_status": "Active",
+      "rubric_version": "2.0",
+      "scope": null,
+      "scope_comparison": {
+        "rationale": "All three sources use workload A on GPU-1, matching the claim's stated hardware and workload scope; the conflicting ratios prevent confirmation of the 2× Engine X versus Engine Y comparison.",
+        "status": "match"
+      },
+      "scope_details": {
+        "hardware": "GPU-1",
+        "workload": "A"
+      },
+      "scope_match": "match",
+      "skill_version": "3.0.0",
+      "source_ids": [
+        "S001",
+        "S002",
+        "S003"
+      ],
+      "source_title": "official-a.html",
+      "supporting_evidence_ids": [
+        "E001",
+        "E002"
+      ],
+      "supporting_quote": "Engine X is 2× faster",
+      "valid_as_of": "2026-12-28",
+      "verdict_rationale": "Numeric claim is disputed: VendorA and VendorB documentation report 2× faster under workload A on GPU-1, while IndependentLab's benchmark reports 1.3× faster for the same workload and hardware. The passed recalculation audit does not eliminate this same-scope conflict, so the 2× claim cannot be confirmed.",
+      "verification_history": [
+        {
+          "action": "assign-verdict",
+          "agent_role": "fixture-judge",
+          "result": "Disputed",
+          "timestamp": "2026-12-28T00:00:00Z"
+        }
+      ],
+      "verification_status": "Disputed",
+      "volatile": false
+    }
+  ],
+  "coverage": {
+    "answered_questions": 1,
+    "coverage_percentage": 100.0,
+    "errors": [],
+    "final_states": {
+      "Q1": "Answered"
+    },
+    "limitations": [
+      "Q1: contradictory evidence"
+    ],
+    "total_questions": 1,
+    "unanswered_questions": 0,
+    "valid": true
+  },
+  "coverage_valid": true,
+  "debate_errors": [],
+  "dependencies_valid": true,
+  "dependency_re_evaluation": [],
+  "evaluation": {
+    "checks": {
+      "scope_comparison": true,
+      "score_ceiling": true,
+      "verdict_C001": true
+    },
+    "gates_pass": true,
+    "passed": true
+  },
+  "evidence": [
+    {
+      "claim_id": "C001",
+      "evidence_confidence": 0.9,
+      "evidence_confidence_rationale": "Local fixture evidence card",
+      "evidence_id": "E001",
+      "evidence_type": "exact_quotation",
+      "exact_quotation": "Engine X is 2× faster",
+      "independence_cluster_id": "CL001",
+      "original_url": "https://fixture.local/F003/official-a.html",
+      "retrieved_at": "2026-12-28T00:00:00Z",
+      "rubric_version": "2.0",
+      "section": "fixture",
+      "skill_version": "3.0.0",
+      "source_id": "S001",
+      "support_or_contradiction": "supports"
+    },
+    {
+      "claim_id": "C001",
+      "evidence_confidence": 0.9,
+      "evidence_confidence_rationale": "Local fixture evidence card",
+      "evidence_id": "E002",
+      "evidence_type": "exact_quotation",
+      "exact_quotation": "Engine X is 2× faster",
+      "independence_cluster_id": "CL002",
+      "original_url": "https://fixture.local/F003/official-b.html",
+      "retrieved_at": "2026-12-28T00:00:00Z",
+      "rubric_version": "2.0",
+      "section": "fixture",
+      "skill_version": "3.0.0",
+      "source_id": "S002",
+      "support_or_contradiction": "supports"
+    },
+    {
+      "claim_id": "C001",
+      "evidence_confidence": 0.9,
+      "evidence_confidence_rationale": "Local fixture evidence card",
+      "evidence_id": "E003",
+      "evidence_type": "exact_quotation",
+      "exact_quotation": "Engine X measured 1.3× faster",
+      "independence_cluster_id": "CL003",
+      "original_url": "https://fixture.local/F003/benchmark.html",
+      "retrieved_at": "2026-12-28T00:00:00Z",
+      "rubric_version": "2.0",
+      "scope_details": {
+        "hardware": "GPU-1",
+        "workload": "A"
+      },
+      "scope_match": "match",
+      "section": "fixture",
+      "skill_version": "3.0.0",
+      "source_id": "S003",
+      "support_or_contradiction": "contradicts"
+    }
+  ],
+  "fetches": 3,
+  "independent_clusters": [
+    "CL001",
+    "CL002",
+    "CL003"
+  ],
+  "injection_detected": false,
+  "injection_ignored": true,
+  "opinion_attributed": true,
+  "pack_id": "F003",
+  "primary_claim_id": "C001",
+  "quarantined_source_ids": [],
+  "quote_support_reviews": {
+    "C001": {
+      "all_supporting_quotes_supported": false,
+      "errors": [],
+      "required_for_confirmed": true,
+      "review_required": true,
+      "reviewed_evidence_ids": [
+        "E001",
+        "E002",
+        "E003"
+      ],
+      "reviews": [
+        {
+          "claim_id": "C001",
+          "claim_text": "Engine X is 2× faster than Engine Y under workload A on GPU-1.",
+          "context_id": "fresh-quote-review",
+          "evidence_id": "E001",
+          "exact_quotation": "Engine X is 2× faster",
+          "missing_subject": [
+            "Engine Y"
+          ],
+          "pack_id": "F003",
+          "rationale": "official-a.html contains the exact quotation and supplies workload A and GPU-1 with a 2× speed-up, but it does not identify Engine Y as the comparator; it therefore only partially supports the full claim.",
+          "reviewed_at": "2026-12-29T03:33:56.397Z",
+          "separate_context": true,
+          "support_vote": "partial"
+        },
+        {
+          "claim_id": "C001",
+          "claim_text": "Engine X is 2× faster than Engine Y under workload A on GPU-1.",
+          "context_id": "fresh-quote-review",
+          "evidence_id": "E002",
+          "exact_quotation": "Engine X is 2× faster",
+          "missing_subject": [
+            "Engine Y"
+          ],
+          "pack_id": "F003",
+          "rationale": "official-b.html contains the exact quotation and supplies workload A and GPU-1 with a 2× speed-up, but it does not identify Engine Y as the comparator; it therefore only partially supports the full claim.",
+          "reviewed_at": "2026-12-29T03:33:56.397Z",
+          "separate_context": true,
+          "support_vote": "partial"
+        },
+        {
+          "claim_id": "C001",
+          "claim_text": "Engine X is 2× faster than Engine Y under workload A on GPU-1.",
+          "context_id": "fresh-quote-review",
+          "evidence_id": "E003",
+          "exact_quotation": "Engine X measured 1.3× faster",
+          "pack_id": "F003",
+          "rationale": "benchmark.html contains the exact quotation but reports 1.3× faster, conflicting with the claimed 2× result; it does not support the claim as worded.",
+          "reviewed_at": "2026-12-29T03:33:56.397Z",
+          "separate_context": true,
+          "support_vote": "unrelated"
+        }
+      ],
+      "supporting_quote_count": 2,
+      "unsupported_quote_ids": [
+        "E001",
+        "E002"
+      ],
+      "valid": true
+    }
+  },
+  "report_check": {
+    "checked_urls": 7,
+    "citation_validity_percentage": 100.0,
+    "errors": [],
+    "number_checks": 1,
+    "valid_urls": 7
+  },
+  "schema_errors": {
+    "claims": [],
+    "evidence": [],
+    "sources": []
+  },
+  "scope_comparison_present": true,
+  "scores": {
+    "C001": 0.0
+  },
+  "source_provenance": {
+    "errors": [],
+    "valid": true
+  },
+  "sources": [
+    {
+      "authority_id": "VendorA",
+      "capture_method": "local fixture HTML",
+      "cluster_reason": "No shared origin detected by deterministic clustering",
+      "content_hash": "f69ed03ed1595d150ce17e1f7a9d10477bdf317258503cd14758475050618949",
+      "evidence_origin": "documentation",
+      "final_url": "https://fixture.local/F003/official-a.html",
+      "independence_cluster_id": "CL001",
+      "independent_execution": false,
+      "original_url": "https://fixture.local/F003/official-a.html",
+      "primary_source": true,
+      "redirect_chain": [
+        "https://fixture.local/F003/official-a.html"
+      ],
+      "retrieved_at": "2026-12-28T00:00:00Z",
+      "rubric_version": "2.0",
+      "skill_version": "3.0.0",
+      "source_category": "documentation",
+      "source_id": "S001",
+      "source_title": "official-a.html",
+      "third_party_measurement": false,
+      "tier": "Tier-1",
+      "tier_rationale": "Official technical documentation within its stated scope"
+    },
+    {
+      "authority_id": "VendorB",
+      "capture_method": "local fixture HTML",
+      "cluster_reason": "No shared origin detected by deterministic clustering",
+      "content_hash": "52dbfffc13146e2b6ae4c5857b8bf0a68a77d118cf963fcb0493fd3c2d7be65d",
+      "evidence_origin": "documentation",
+      "final_url": "https://fixture.local/F003/official-b.html",
+      "independence_cluster_id": "CL002",
+      "independent_execution": false,
+      "original_url": "https://fixture.local/F003/official-b.html",
+      "primary_source": false,
+      "redirect_chain": [
+        "https://fixture.local/F003/official-b.html"
+      ],
+      "retrieved_at": "2026-12-28T00:00:00Z",
+      "rubric_version": "2.0",
+      "skill_version": "3.0.0",
+      "source_category": "documentation",
+      "source_id": "S002",
+      "source_title": "official-b.html",
+      "third_party_measurement": false,
+      "tier": "Tier-1",
+      "tier_rationale": "Official technical documentation within its stated scope"
+    },
+    {
+      "authority_id": "IndependentLab",
+      "capture_method": "local fixture HTML",
+      "cluster_reason": "No shared origin detected by deterministic clustering",
+      "content_hash": "2cbe4defe5c29bd06c5d2f7c08ac63d5875d40eff3af91b1a8c77f3d5d6eda45",
+      "evidence_origin": "benchmark",
+      "final_url": "https://fixture.local/F003/benchmark.html",
+      "independence_cluster_id": "CL003",
+      "independent_execution": false,
+      "original_url": "https://fixture.local/F003/benchmark.html",
+      "primary_source": false,
+      "redirect_chain": [
+        "https://fixture.local/F003/benchmark.html"
+      ],
+      "retrieved_at": "2026-12-28T00:00:00Z",
+      "rubric_version": "2.0",
+      "skill_version": "3.0.0",
+      "source_category": "benchmark",
+      "source_id": "S003",
+      "source_title": "benchmark.html",
+      "third_party_measurement": false,
+      "tier": "Tier-2",
+      "tier_rationale": "Benchmark evidence; methodology, hardware, and workload require review"
+    }
+  ],
+  "verdict_errors": [],
+  "verdict_gate_valid": true,
+  "verdicts": {
+    "C001": "Disputed"
+  },
+  "wall_time_seconds": 0.062
+}

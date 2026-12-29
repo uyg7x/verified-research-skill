@@ -1,0 +1,10 @@
+[
+  {
+    "claim_id": "C001",
+    "method": "exact",
+    "quarantine_required": false,
+    "score": 1.0,
+    "status": "match",
+    "verified": true
+  }
+]

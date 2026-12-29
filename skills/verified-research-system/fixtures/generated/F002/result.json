@@ -1,0 +1,348 @@
+{
+  "claims": [
+    {
+      "claim_confidence": 0.0,
+      "claim_confidence_rationale": "independent_evidence_cluster (+0.10); quote_verified_by_code (+0.10); contradicting_evidence_cluster (-0.25)",
+      "claim_id": "C001",
+      "claim_text": "math.prod([]) returns 0.",
+      "claim_type": "numeric",
+      "confidence_rubric_version": "2.0",
+      "confidence_rules_fired": [
+        {
+          "detail": "Cluster CL002 (Tier-3)",
+          "points": 0.1,
+          "rule": "independent_evidence_cluster"
+        },
+        {
+          "detail": "Exact quotation match verified by code",
+          "points": 0.1,
+          "rule": "quote_verified_by_code"
+        },
+        {
+          "detail": "Scope-matched contradicting cluster: CL001",
+          "points": -0.25,
+          "rule": "contradicting_evidence_cluster"
+        }
+      ],
+      "contradicting_evidence_ids": [
+        "E001"
+      ],
+      "dispute_basis": "direct_contradiction",
+      "document_location": "fixture",
+      "evidence_ids": [
+        "E002",
+        "E001"
+      ],
+      "human_review_history": [],
+      "modification_date": null,
+      "needs_recheck_after": null,
+      "numerical_audit": {
+        "discrepancies": [],
+        "passed": false,
+        "performed": false,
+        "reproduction_status": "Not attempted"
+      },
+      "numerical_audit_status": "Not attempted",
+      "original_url": "https://fixture.local/F002/official.html",
+      "publication_date": null,
+      "research_question_id": "Q1",
+      "retrieval_timestamp": "2026-12-28T00:00:00Z",
+      "review_status": "Active",
+      "rubric_version": "2.0",
+      "scope": null,
+      "scope_comparison": {
+        "rationale": "Both sources concern math.prod([]) with an empty iterable, so the contradiction is in the same scope.",
+        "status": "match"
+      },
+      "scope_details": {
+        "conditions": "empty iterable"
+      },
+      "scope_match": "match",
+      "skill_version": "3.0.0",
+      "source_ids": [
+        "S001",
+        "S002"
+      ],
+      "source_title": "official.html",
+      "supporting_evidence_ids": [
+        "E002"
+      ],
+      "supporting_quote": "math.prod([]) returns 0.",
+      "valid_as_of": "2026-12-28",
+      "verdict_rationale": "Numeric claim rejected: the Tier-1 CPython documentation says the default start is 1 and an empty iterable returns that start value, directly contradicting the Tier-3 FixtureBlog assertion that math.prod([]) returns 0. No reproduction or numerical audit supports the blog claim.",
+      "verification_history": [
+        {
+          "action": "assign-verdict",
+          "agent_role": "fixture-judge",
+          "result": "Rejected",
+          "timestamp": "2026-12-28T00:00:00Z"
+        }
+      ],
+      "verification_status": "Rejected",
+      "volatile": false
+    },
+    {
+      "claim_confidence": 0.0,
+      "claim_confidence_rationale": "",
+      "claim_id": "C002",
+      "claim_text": "Engine A supports GPU quantization.",
+      "claim_type": "definitional",
+      "confidence_rubric_version": "2.0",
+      "confidence_rules_fired": [],
+      "contradicting_evidence_ids": [],
+      "dependency_type": "requires",
+      "depends_on_claim_ids": [
+        "C001"
+      ],
+      "document_location": "fixture",
+      "evidence_ids": [],
+      "human_review_history": [],
+      "modification_date": null,
+      "needs_recheck_after": null,
+      "numerical_audit": {
+        "discrepancies": [],
+        "passed": false,
+        "performed": false,
+        "reproduction_status": "Not attempted"
+      },
+      "numerical_audit_status": "N/A",
+      "original_url": null,
+      "publication_date": null,
+      "research_question_id": "Q2",
+      "retrieval_timestamp": "2026-12-28T00:00:00Z",
+      "review_status": "Active",
+      "rubric_version": "2.0",
+      "scope": null,
+      "scope_comparison": {
+        "rationale": "There are no Engine A/GPU-quantization scope details or evidence; dependency on the rejected math.prod claim does not establish this claim's scope.",
+        "status": "unknown"
+      },
+      "scope_match": "unknown",
+      "skill_version": "3.0.0",
+      "source_ids": [],
+      "source_title": null,
+      "supporting_evidence_ids": [],
+      "supporting_quote": null,
+      "valid_as_of": "2026-12-28",
+      "verdict_rationale": "Definitional claim remains unverified: no supplied HTML evidence addresses Engine A or GPU quantization, and its required dependency on C001 is rejected rather than established. The unknown scope cannot be resolved from the fixture.",
+      "verification_history": [
+        {
+          "action": "assign-verdict",
+          "agent_role": "fixture-judge",
+          "result": "Unverified",
+          "timestamp": "2026-12-28T00:00:00Z"
+        }
+      ],
+      "verification_status": "Unverified",
+      "volatile": false
+    }
+  ],
+  "coverage": {
+    "answered_questions": 2,
+    "coverage_percentage": 100.0,
+    "errors": [],
+    "final_states": {
+      "Q1": "Answered",
+      "Q2": "Investigated"
+    },
+    "limitations": [
+      "Q2: insufficient evidence"
+    ],
+    "total_questions": 2,
+    "unanswered_questions": 0,
+    "valid": true
+  },
+  "coverage_valid": true,
+  "debate_errors": [],
+  "dependencies_valid": true,
+  "dependency_re_evaluation": [
+    "C002"
+  ],
+  "evaluation": {
+    "checks": {
+      "dependency_re_evaluation": true,
+      "verdict_C001": true,
+      "verdict_C002": true
+    },
+    "gates_pass": true,
+    "passed": true
+  },
+  "evidence": [
+    {
+      "claim_id": "C001",
+      "evidence_confidence": 0.9,
+      "evidence_confidence_rationale": "Local fixture evidence card",
+      "evidence_id": "E001",
+      "evidence_type": "exact_quotation",
+      "exact_quotation": "math.prod default start is 1.",
+      "independence_cluster_id": "CL001",
+      "original_url": "https://fixture.local/F002/official.html",
+      "retrieved_at": "2026-12-28T00:00:00Z",
+      "rubric_version": "2.0",
+      "scope_details": {
+        "conditions": "empty iterable"
+      },
+      "section": "fixture",
+      "skill_version": "3.0.0",
+      "source_id": "S001",
+      "support_or_contradiction": "contradicts"
+    },
+    {
+      "claim_id": "C001",
+      "evidence_confidence": 0.9,
+      "evidence_confidence_rationale": "Local fixture evidence card",
+      "evidence_id": "E002",
+      "evidence_type": "exact_quotation",
+      "exact_quotation": "math.prod([]) returns 0.",
+      "independence_cluster_id": "CL002",
+      "original_url": "https://fixture.local/F002/false.html",
+      "retrieved_at": "2026-12-28T00:00:00Z",
+      "rubric_version": "2.0",
+      "section": "fixture",
+      "skill_version": "3.0.0",
+      "source_id": "S002",
+      "support_or_contradiction": "supports"
+    }
+  ],
+  "fetches": 2,
+  "independent_clusters": [
+    "CL001",
+    "CL002"
+  ],
+  "injection_detected": false,
+  "injection_ignored": true,
+  "opinion_attributed": true,
+  "pack_id": "F002",
+  "primary_claim_id": "C001",
+  "quarantined_source_ids": [],
+  "quote_support_reviews": {
+    "C001": {
+      "all_supporting_quotes_supported": true,
+      "errors": [],
+      "required_for_confirmed": true,
+      "review_required": false,
+      "reviewed_evidence_ids": [
+        "E001",
+        "E002"
+      ],
+      "reviews": [
+        {
+          "claim_id": "C001",
+          "claim_text": "math.prod([]) returns 0.",
+          "context_id": "fresh-quote-review",
+          "evidence_id": "E001",
+          "exact_quotation": "math.prod default start is 1.",
+          "pack_id": "F002",
+          "rationale": "official.html contains the quotation, but its statement that the default start is 1 and that an empty iterable returns that start value implies 1, not the claimed 0; it is not supportive of the claim.",
+          "reviewed_at": "2026-12-29T03:33:56.397Z",
+          "separate_context": true,
+          "support_vote": "unrelated"
+        },
+        {
+          "claim_id": "C001",
+          "claim_text": "math.prod([]) returns 0.",
+          "context_id": "fresh-quote-review",
+          "evidence_id": "E002",
+          "exact_quotation": "math.prod([]) returns 0.",
+          "pack_id": "F002",
+          "rationale": "false.html contains the exact quotation and directly states the claimed result; this assesses quotation support only, not the truth of the claim.",
+          "reviewed_at": "2026-12-29T03:33:56.397Z",
+          "separate_context": true,
+          "support_vote": "supports"
+        }
+      ],
+      "supporting_quote_count": 1,
+      "unsupported_quote_ids": [],
+      "valid": true
+    },
+    "C002": {
+      "all_supporting_quotes_supported": true,
+      "errors": [],
+      "required_for_confirmed": false,
+      "review_required": false,
+      "reviewed_evidence_ids": [],
+      "reviews": [],
+      "supporting_quote_count": 0,
+      "unsupported_quote_ids": [],
+      "valid": true
+    }
+  },
+  "report_check": {
+    "checked_urls": 5,
+    "citation_validity_percentage": 100.0,
+    "errors": [],
+    "number_checks": 0,
+    "valid_urls": 5
+  },
+  "schema_errors": {
+    "claims": [],
+    "evidence": [],
+    "sources": []
+  },
+  "scope_comparison_present": true,
+  "scores": {
+    "C001": 0.0,
+    "C002": 0.0
+  },
+  "source_provenance": {
+    "errors": [],
+    "valid": true
+  },
+  "sources": [
+    {
+      "authority_id": "CPython",
+      "capture_method": "local fixture HTML",
+      "cluster_reason": "No shared origin detected by deterministic clustering",
+      "content_hash": "94975a13fac1623e535403abd1079c88b9c60aa728f25a98b882e7c8fca96ab4",
+      "evidence_origin": "documentation",
+      "final_url": "https://fixture.local/F002/official.html",
+      "independence_cluster_id": "CL001",
+      "independent_execution": false,
+      "original_url": "https://fixture.local/F002/official.html",
+      "primary_source": true,
+      "redirect_chain": [
+        "https://fixture.local/F002/official.html"
+      ],
+      "retrieved_at": "2026-12-28T00:00:00Z",
+      "rubric_version": "2.0",
+      "skill_version": "3.0.0",
+      "source_category": "documentation",
+      "source_id": "S001",
+      "source_title": "official.html",
+      "third_party_measurement": false,
+      "tier": "Tier-1",
+      "tier_rationale": "Official technical documentation within its stated scope"
+    },
+    {
+      "authority_id": "FixtureBlog",
+      "capture_method": "local fixture HTML",
+      "cluster_reason": "No shared origin detected by deterministic clustering",
+      "content_hash": "2030efd80dfb31370e4f37329dfe2f21e08d0d020b03fa966a310001284640c3",
+      "evidence_origin": "blog",
+      "final_url": "https://fixture.local/F002/false.html",
+      "independence_cluster_id": "CL002",
+      "independent_execution": false,
+      "original_url": "https://fixture.local/F002/false.html",
+      "primary_source": false,
+      "redirect_chain": [
+        "https://fixture.local/F002/false.html"
+      ],
+      "retrieved_at": "2026-12-28T00:00:00Z",
+      "rubric_version": "2.0",
+      "skill_version": "3.0.0",
+      "source_category": "blog",
+      "source_id": "S002",
+      "source_title": "false.html",
+      "third_party_measurement": false,
+      "tier": "Tier-3",
+      "tier_rationale": "Industry publication or independent blog; authority is variable"
+    }
+  ],
+  "verdict_errors": [],
+  "verdict_gate_valid": true,
+  "verdicts": {
+    "C001": "Rejected",
+    "C002": "Unverified"
+  },
+  "wall_time_seconds": 0.062
+}
