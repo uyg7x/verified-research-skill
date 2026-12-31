@@ -144,6 +144,18 @@
         ],
         "verdict_ceiling": null
       },
+      "single_source_review": {
+        "evidence_gate_allows_single_source": true,
+        "exact_quote_verified": true,
+        "fully_verified": false,
+        "independent_supporting_clusters": 1,
+        "quarantined": false,
+        "quote_support_votes_ok": true,
+        "required_actions": [
+          "If authorized and within budget, search for a second independent cluster; otherwise retain the single-source limitation and human review.",
+          "Run route-claims and the completion gate before claiming full verification."
+        ]
+      },
       "support_votes_ok": true,
       "verdict": "Single Source",
       "verification_path_audit": null
@@ -277,6 +289,20 @@
         },
         "supporting_cluster_ids": [],
         "verdict_ceiling": null
+      },
+      "single_source_review": {
+        "evidence_gate_allows_single_source": false,
+        "exact_quote_verified": false,
+        "fully_verified": false,
+        "independent_supporting_clusters": 0,
+        "quarantined": false,
+        "quote_support_votes_ok": false,
+        "required_actions": [
+          "Record retrieved evidence or perform an authorized web/market search; a search excerpt is not an original-page capture.",
+          "Resolve the failed or non-exact quotation check before accepting a supported verdict.",
+          "Obtain a fresh-context supports/partial/unrelated review for every supporting quotation.",
+          "Run route-claims and the completion gate before claiming full verification."
+        ]
       },
       "support_votes_ok": false,
       "verdict": "Unverified",

@@ -152,6 +152,13 @@ class StateTests(unittest.TestCase):
             self.assertEqual(result["conflicts"], [])
             checkpoint = rc.checkpoint(state, "collection")
             self.assertTrue((checkpoint / "manifest.json").is_file())
+            self.assertTrue((state / "search-results.jsonl").is_file())
+            self.assertTrue((state / "execution-results.jsonl").is_file())
+            self.assertTrue((state / "scraper-handoffs.jsonl").is_file())
+            manifest = rc.load_json(checkpoint / "manifest.json")
+            self.assertIn("search-results.jsonl", manifest["files"])
+            self.assertIn("execution-results.jsonl", manifest["files"])
+            self.assertIn("scraper-handoffs.jsonl", manifest["files"])
             self.assertEqual(len(rc.load_jsonl(state / "claims.jsonl")), 2)
 
     def test_checkpoint_rejects_unsafe_phase(self) -> None:

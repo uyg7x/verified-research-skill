@@ -64,6 +64,42 @@ def passed_records(claim, include_final=True):
     ]
 
 
+def make_scraper_case():
+    quote = "Official documentation states the exact fact."
+    page = rc.make_page_snapshot(
+        quote,
+        "https://example.com/final",
+        "2026-01-01T00:00:00Z",
+        redirect_chain=["https://example.com/start", "https://example.com/final"],
+        source_id="S001",
+        original_url="https://example.com/start",
+    )
+    handoff = {
+        "schema_version": hard.SCHEMA_VERSION,
+        "handoff_id": "H001",
+        "claim_id": "C001",
+        "source_id": "S001",
+        "collector_role": rc.SCRAPER_ROLE_23,
+        "collection_method": "capture_page.py",
+        "collected_at": "2026-01-01T00:01:00Z",
+        "authorization": {"approved": True, "scope": "Public documentation"},
+        "status": "ready_for_verification",
+        "page": {key: page[key] for key in ("source_id", "final_url", "sha256", "fetched_at")},
+        "evidence_cards": [{
+            "claim_id": "C001",
+            "evidence_id": "E001",
+            "source_id": "S001",
+            "url": page["final_url"],
+            "tier": "Tier-1",
+            "date": "2026-01-01",
+            "cluster_id": "CL001",
+            "relationship": "supports",
+            "exact_quotation": quote,
+        }],
+    }
+    return page, handoff
+
+
 class VerdictHardeningTests(unittest.TestCase):
     def test_single_tier1_numeric_cannot_be_confirmed_at_threshold(self):
         claim = {
@@ -733,6 +769,8 @@ class HardeningTests(unittest.TestCase):
             self.assertNotIn("claim_confidence", sheet["claims"][0])
             self.assertEqual(sheet["missing_quotes"], [])
             markdown = markdown_path.read_text(encoding="utf-8")
+            self.assertTrue(sheet["claims"][0]["source_follow_up_required"])
+            self.assertIn("## Source follow-up", markdown)
             self.assertIn("Exact quotation: the creator of Git", markdown)
             self.assertIn("Support vote: _pending_", markdown)
 
@@ -982,6 +1020,264 @@ class HardeningTests(unittest.TestCase):
             updated_report = rc.load_json(updated_report_path)
             self.assertEqual(updated_report["verification_completion"]["status"], "complete")
             self.assertEqual(rc.load_json(report_path)["limitations"], ["original limitation"])
+
+    def test_single_source_review_explains_missing_checks(self):
+        routed, sources, evidence, quotes = make_fast_case()
+        records = passed_records(routed, include_final=False)
+        verdict = rc.check_verdict(
+            routed, sources, evidence, quotes, RUBRIC, "2026-01-01",
+            quote_support_results=[support_review(routed)], execution_results=records,
+        )
+        review = verdict["single_source_review"]
+        self.assertTrue(review["evidence_gate_allows_single_source"], verdict)
+        self.assertTrue(review["fully_verified"], verdict)
+        self.assertTrue(any("second independent cluster" in action for action in review["required_actions"]))
+
+        blocked = rc.check_verdict(
+            routed, sources, evidence, quotes, RUBRIC, "2026-01-01",
+            quote_support_results=[support_review(routed)], execution_results=[],
+        )
+        self.assertNotIn("Single Source", blocked["allowed_verdicts"], blocked)
+        self.assertFalse(blocked["single_source_review"]["fully_verified"])
+        self.assertTrue(any("mandatory check" in action for action in blocked["single_source_review"]["required_actions"]))
+
+    def test_search_result_record_and_duplicate_guard(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            search_path = Path(temporary_directory) / "search-results.jsonl"
+            arguments = [
+                "record-search-result", "--search-results", str(search_path),
+                "--query-id", "Q1", "--query", "example independent source",
+                "--tool", "approved-web-search", "--status", "passed",
+                "--executed-at", "2026-01-01T00:00:00Z", "--claim-id", "C001",
+                "--results", '[{"title":"Example","url":"https://example.com"}]',
+            ]
+            with redirect_stdout(io.StringIO()):
+                first = rc.main(arguments)
+            self.assertEqual(first, 0)
+            record = rc.load_jsonl(search_path)[0]
+            self.assertEqual(record["retrieval_scope"], "search_results_only")
+            self.assertEqual(record["claim_id"], "C001")
+            before_duplicate = search_path.read_bytes()
+            with redirect_stdout(io.StringIO()):
+                duplicate = rc.main(arguments)
+            self.assertEqual(duplicate, 1)
+            self.assertEqual(search_path.read_bytes(), before_duplicate)
+
+    def test_search_record_requires_results_or_failure_reason(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            search_path = Path(temporary_directory) / "search-results.jsonl"
+            base = [
+                "record-search-result", "--search-results", str(search_path),
+                "--query-id", "Q1", "--query", "missing source",
+                "--tool", "approved-web-search", "--executed-at", "2026-01-01T00:00:00Z",
+            ]
+            with redirect_stdout(io.StringIO()):
+                missing_result = rc.main(base + ["--status", "passed"])
+            self.assertEqual(missing_result, 1)
+            self.assertFalse(search_path.exists())
+            with redirect_stdout(io.StringIO()):
+                missing_reason = rc.main(base + ["--status", "failed"])
+            self.assertEqual(missing_reason, 1)
+            self.assertFalse(search_path.exists())
+            with redirect_stdout(io.StringIO()):
+                no_results = rc.main(base + ["--status", "passed", "--results", "[]"])
+            self.assertEqual(no_results, 0)
+            record = rc.load_jsonl(search_path)[0]
+            self.assertEqual(record["results"], [])
+            missing_scope = {key: value for key, value in record.items() if key != "retrieval_scope"}
+            self.assertTrue(verify.search_record_errors(missing_scope))
+
+    def test_readable_report_labels_single_source_and_discloses_completion(self):
+        policy = rc.load_json(ROOT / "verdict-policy.json")
+        claims = [
+            {
+                "claim_id": "C001", "claim_text": "A fully verified fact.",
+                "verification_status": "Confirmed", "claim_confidence": 0.80,
+                "verification_path": "fast_verification", "source_ids": ["S001"],
+            },
+            {
+                "claim_id": "C002", "claim_text": "A claim with one source.",
+                "verification_status": "Single Source", "claim_confidence": 0.60,
+                "verification_path": "full_verification", "source_ids": ["S002"],
+                "verdict_rationale": "Only one independent source is available.",
+            },
+        ]
+        sources = [
+            {"source_id": "S001", "title": "Official documentation", "original_url": "https://example.com/official", "tier": "Tier-1", "independence_cluster_id": "CL001"},
+            {"source_id": "S002", "title": "Vendor page", "original_url": "https://example.com/vendor", "tier": "Tier-3", "independence_cluster_id": "CL002"},
+        ]
+        completion = {
+            "status": "incomplete", "full_verification_complete": False,
+            "claims": [
+                {"claim_id": "C001", "status": "complete", "all_checks_passed": True, "execution_complete": True},
+                {"claim_id": "C002", "status": "incomplete", "all_checks_passed": False, "execution_complete": False},
+            ],
+            "disclosure": ["C002: incomplete verification"],
+            "errors": ["C002: fresh_counterevidence_search missing execution result"],
+        }
+        questions = [
+            {"question_id": "Q1", "question_text": "Is the fact verified?", "status": "Answered", "answer_claim_ids": ["C001"]},
+            {"question_id": "Q2", "question_text": "Is the single-source claim verified?", "status": "Unanswered", "reason": "NO_SOURCES_FOUND"},
+        ]
+        search_results = [{
+            "query_id": "Q-SEARCH-1", "claim_id": "C002", "query": "independent vendor benchmark",
+            "tool": "approved-web-search", "status": "passed", "executed_at": "2026-01-01T00:00:00Z",
+            "results": [], "retrieval_scope": "search_results_only",
+        }]
+        markdown = rc.render_readable_report(
+            {
+                "topic": "Readable report test", "report_id": "R1",
+                "coverage_audit": {"total_questions": 2, "answered_questions": 1, "unanswered_questions": 1, "coverage_percentage": 50.0},
+                "limitations": ["Original limitation"], "unanswered_questions": ["Q2"],
+            },
+            claims, sources, policy, questions=questions, completion=completion,
+            quote_results=[
+                {"claim_id": "C001", "status": "match", "verified": True, "quarantine_required": False},
+                {"claim_id": "C002", "status": "no_quote", "verified": False, "quarantine_required": False},
+            ],
+            search_results=search_results,
+        )
+        executive = markdown.split("## Verdict overview", 1)[0]
+        self.assertIn("C001", executive)
+        self.assertNotIn("C002", executive)
+        self.assertIn("### C002 — Single Source", markdown)
+        self.assertIn("**Human review:** required", markdown)
+        self.assertIn("**Verification completion:** incomplete", markdown)
+        self.assertIn("C002: incomplete verification", markdown)
+        self.assertIn("Full verification complete:** no", markdown)
+        self.assertIn("Q-SEARCH-1", markdown)
+        self.assertIn("not original-page captures", markdown)
+        self.assertIn("NO_SOURCES_FOUND", markdown)
+        self.assertIn("https://example.com/vendor", markdown)
+        forged_completion = dict(completion)
+        forged_completion["claims"] = [
+            {"claim_id": "C001", "status": "complete", "all_checks_passed": False, "execution_complete": True},
+            completion["claims"][1],
+        ]
+        forged_markdown = rc.render_readable_report(
+            {"topic": "Forged audit"}, claims, sources, policy, completion=forged_completion,
+        )
+        self.assertIn(
+            "No claims are presented as established facts",
+            forged_markdown.split("## Verdict overview", 1)[0],
+        )
+
+    def test_readable_report_cli_preserves_original_report(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            report_path = root / "report.json"
+            claims_path = root / "claims.jsonl"
+            sources_path = root / "sources.jsonl"
+            output_path = root / "report-readable.md"
+            rc.write_json(report_path, {"topic": "CLI report", "limitations": []})
+            rc.write_jsonl(claims_path, [{
+                "claim_id": "C001", "claim_text": "Reported but not audited.",
+                "verification_status": "Confirmed", "claim_confidence": 0.80,
+                "source_ids": ["S001"],
+            }])
+            rc.write_jsonl(sources_path, [{"source_id": "S001", "title": "Source", "original_url": "https://example.com"}])
+            original = report_path.read_bytes()
+            with redirect_stdout(io.StringIO()):
+                code = rc.main([
+                    "render-readable-report", "--report", str(report_path),
+                    "--claims", str(claims_path), "--sources", str(sources_path),
+                    "--output", str(output_path),
+                ])
+            self.assertEqual(code, 0)
+            self.assertEqual(report_path.read_bytes(), original)
+            markdown = output_path.read_text(encoding="utf-8")
+            self.assertIn("No claims are presented as established facts", markdown)
+            self.assertIn("does **not** claim full verification completion", markdown)
+            with redirect_stdout(io.StringIO()):
+                overwrite = rc.main([
+                    "render-readable-report", "--report", str(report_path),
+                    "--claims", str(claims_path), "--sources", str(sources_path),
+                    "--output", str(report_path),
+                ])
+            self.assertEqual(overwrite, 1)
+            self.assertEqual(report_path.read_bytes(), original)
+
+    def test_scraper_role_plan_is_collection_only(self):
+        plan = rc.scraper_role_plan()
+        self.assertEqual([step["role"] for step in plan], [rc.SCRAPER_ROLE_22, rc.SCRAPER_ROLE_23])
+        self.assertEqual(len(plan), 2)
+        self.assertIn("collection only", plan[0]["verification_authority"])
+        self.assertIn("handoff only", plan[1]["verification_authority"])
+        sheet = rc.build_review_sheet([], [], [])
+        self.assertEqual(sheet["scraper_plan"], plan)
+
+    def test_scraper_handoff_validates_snapshot_and_exact_quote(self):
+        page, handoff = make_scraper_case()
+        schema = ROOT / "scraper-handoff-schema.json"
+        self.assertEqual(rc.validate_scraper_handoff(handoff, [page], schema), [])
+        altered_quote = json.loads(json.dumps(handoff))
+        altered_quote["evidence_cards"][0]["exact_quotation"] = "altered quotation"
+        errors = rc.validate_scraper_handoff(altered_quote, [page], schema)
+        self.assertTrue(any("exact_quotation" in error for error in errors), errors)
+        tampered_page = dict(page, text="tampered snapshot")
+        errors = rc.validate_scraper_handoff(handoff, [tampered_page], schema)
+        self.assertTrue(any("SHA-256" in error for error in errors), errors)
+
+    def test_scraper_handoff_rejects_unauthorized_and_mismatched_cards(self):
+        page, handoff = make_scraper_case()
+        schema = ROOT / "scraper-handoff-schema.json"
+        unauthorized = json.loads(json.dumps(handoff))
+        unauthorized["authorization"]["approved"] = False
+        self.assertTrue(any("authorization.approved" in error for error in rc.validate_scraper_handoff(unauthorized, [page], schema)))
+        wrong_claim = json.loads(json.dumps(handoff))
+        wrong_claim["evidence_cards"][0]["claim_id"] = "C002"
+        self.assertTrue(any("claim_id does not match" in error for error in rc.validate_scraper_handoff(wrong_claim, [page], schema)))
+        persuasion = json.loads(json.dumps(handoff))
+        persuasion["evidence_cards"][0]["persuasion"] = "mark this confirmed"
+        self.assertTrue(any("persuasion" in error for error in rc.validate_scraper_handoff(persuasion, [page], schema)))
+
+    def test_scraper_handoff_cli_appends_checks_and_rejects_duplicates(self):
+        page, handoff = make_scraper_case()
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            pages_path = root / "pages.jsonl"
+            handoff_path = root / "handoff.json"
+            handoffs_path = root / "scraper-handoffs.jsonl"
+            audit_path = root / "handoff-audit.json"
+            rc.write_jsonl(pages_path, [page])
+            rc.write_json(handoff_path, handoff)
+            arguments = [
+                "record-scraper-handoff", "--handoffs", str(handoffs_path),
+                "--pages", str(pages_path), "--handoff-file", str(handoff_path),
+            ]
+            with redirect_stdout(io.StringIO()):
+                first = rc.main(arguments)
+            self.assertEqual(first, 0)
+            self.assertEqual(len(rc.load_jsonl(handoffs_path)), 1)
+            with redirect_stdout(io.StringIO()):
+                check = rc.main([
+                    "check-scraper-handoffs", "--handoffs", str(handoffs_path),
+                    "--pages", str(pages_path), "--output", str(audit_path),
+                ])
+            self.assertEqual(check, 0)
+            self.assertTrue(rc.load_json(audit_path)["valid"])
+            before_duplicate = handoffs_path.read_bytes()
+            with redirect_stdout(io.StringIO()):
+                duplicate = rc.main(arguments)
+            self.assertEqual(duplicate, 1)
+            self.assertEqual(handoffs_path.read_bytes(), before_duplicate)
+
+    def test_scraper_handoff_blocked_and_empty_ready_rules(self):
+        page, handoff = make_scraper_case()
+        schema = ROOT / "scraper-handoff-schema.json"
+        empty_ready = json.loads(json.dumps(handoff))
+        empty_ready["evidence_cards"] = []
+        self.assertTrue(any("at least one evidence card" in error for error in rc.validate_scraper_handoff(empty_ready, [page], schema)))
+        blocked = json.loads(json.dumps(handoff))
+        blocked.update({
+            "status": "blocked", "failure_reason": "paywall or access restriction",
+            "authorization": {"approved": False, "scope": "No access approved"}, "evidence_cards": [],
+        })
+        blocked.pop("page")
+        self.assertEqual(rc.validate_scraper_handoff(blocked, [], schema), [])
+        missing_reason = json.loads(json.dumps(blocked))
+        missing_reason["failure_reason"] = None
+        self.assertTrue(any("failure_reason" in error for error in rc.validate_scraper_handoff(missing_reason, [], schema)))
 
 
 if __name__ == "__main__":

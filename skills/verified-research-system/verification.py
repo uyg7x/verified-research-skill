@@ -250,6 +250,43 @@ def execution_record_errors(record: dict[str, Any]) -> list[str]:
     return errors
 
 
+SEARCH_STATUSES = {"passed", "failed", "blocked", "incomplete"}
+
+
+def search_record_errors(record: dict[str, Any]) -> list[str]:
+    """Validate an actual authorized web-search audit record.
+
+    This function validates supplied records; it does not perform a search. An
+    empty results list is valid and means the completed search found no results.
+    """
+    if not isinstance(record, dict):
+        return ["search record must be an object"]
+    errors: list[str] = []
+    for field in ("query_id", "query", "tool"):
+        if not isinstance(record.get(field), str) or not record.get(field, "").strip():
+            errors.append(f"search record requires {field}")
+    status = record.get("status")
+    if status not in SEARCH_STATUSES:
+        errors.append(f"invalid search status: {status}")
+    try:
+        hard.normalize_utc_timestamp(record.get("executed_at"))
+    except ValueError as exc:
+        errors.append(str(exc))
+    if status != "passed" and not record.get("failure_reason"):
+        errors.append(f"{status} search requires failure_reason")
+    has_results = "results" in record
+    has_result_ref = bool(record.get("results_ref"))
+    if status == "passed" and not has_results and not has_result_ref:
+        errors.append("passed search requires results or a results reference")
+    if has_results and not isinstance(record.get("results"), list):
+        errors.append("search results must be a list; use an empty list when no results were found")
+    if has_result_ref and not isinstance(record.get("results_ref"), str):
+        errors.append("search results_ref must be a string")
+    if record.get("retrieval_scope") != "search_results_only":
+        errors.append("search records require retrieval_scope=search_results_only")
+    return errors
+
+
 def audit_claim_execution(
     claim: dict[str, Any],
     execution_records: list[dict[str, Any]],

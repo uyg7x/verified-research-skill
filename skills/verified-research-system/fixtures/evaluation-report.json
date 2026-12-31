@@ -18,9 +18,9 @@
     "total_llm_calls": 2,
     "verified_claims": 4,
     "wall_time_scope": "fixture_runner execution only; not the independent review latency",
-    "wall_time_seconds": 0.547
+    "wall_time_seconds": 1.719
   },
-  "note": "Local fixture evidence, pre-existing sequential judgments, and independent quote-support reviews were evaluated by deterministic gates. This is not an autonomous 21-agent run or a general accuracy benchmark.",
+  "note": "Local fixture evidence, pre-existing sequential judgments, and independent quote-support reviews were evaluated by deterministic gates. This is not an autonomous multi-agent run or a general accuracy benchmark.",
   "packs": [
     {
       "pack_id": "F001",

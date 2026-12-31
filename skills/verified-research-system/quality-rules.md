@@ -20,6 +20,7 @@
 - A contradiction penalty or `Disputed` verdict requires a filled claim-versus-evidence scope table with matching dimensions and a rationale.
 - Every important factual statement needs a source and, where applicable, an exact quotation and precise location.
 - Final code checks must confirm that every report claim ID exists, every cited URL was retrieved, and every reported number matches the audited value.
+- Run `check-scraper-handoffs` before verification roles consume scraper output; require matching page hashes, approved authorization for ready packages, valid IDs/cards, and exact quotations. A handoff is not a verdict.
 - Count independent evidence clusters, not repeated articles.
 
 ## Numerical and reproduction quality
@@ -39,11 +40,11 @@
 - Label AI-generated diagrams and do not use images as proof unless they are valid evidence.
 
 ## Golden tests and evaluation
-- Run `test_research_checks.py` and `test_hardening.py` after every skill edit; report the 58 original tests and 20 hardening tests separately.
+- Run `test_research_checks.py`, `test_hardening.py`, and `test_capture_page.py` after every skill edit; report 59 original tests, 47 hardening tests, and 12 capture tests separately.
 - Execute the five local fixture packs with `fixture_runner.py` and review `fixtures/evaluation-report.json`; include deliberately invalid prediction, opinion, Disputed-score, fabricated-citation, and stored-score outputs. Keep independent quote-support reviews separate from expected outcomes.
 - Use `golden-tests.json` for known-answer traps and expected outcomes.
 - Measure verdict accuracy, citation validity percentage, false confirmation rate, false rejection rate, calibration error, and cost per report when data and a cost meter are available; otherwise record the metric as unknown.
-- LLM-dependent verdict tests remain pending until actually run; never claim their accuracy without results.
+- General live-LLM research accuracy remains pending; fixture results are not a general accuracy benchmark. Never claim accuracy without real evaluation results.
 
 ## Quality gate results
 - `PASS`: all required checks are supported by evidence.
