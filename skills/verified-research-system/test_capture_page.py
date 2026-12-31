@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import hashlib
+import io
+import json
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from urllib import error
 
@@ -202,6 +205,90 @@ class CapturePageTests(unittest.TestCase):
             self.assertTrue(payload["alternative_methods_unavailable"])
             self.assertTrue(payload["alternative_unavailable_reason"])
             self.assertEqual(verify.retrieval_attempt_errors(payload), [])
+            self.assertFalse(output.exists())
+
+    def live_retrieval_payload(self):
+        text = "Example Domain\n\nLearn more"
+        return {
+            "tool": "connector_web_search.open_url",
+            "requested_url": "https://example.com",
+            "final_url": "https://example.com",
+            "fetched_at": "2026-01-01T00:00:00Z",
+            "redirect_chain": ["https://example.com"],
+            "text": text,
+            "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+            "authorization": {"approved": True, "scope": "https://example.com"},
+        }
+
+    def test_record_live_page_accepts_supplied_retrieval(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            input_path = root / "retrieval.json"
+            output = root / "pages.jsonl"
+            input_path.write_text(json.dumps(self.live_retrieval_payload()), encoding="utf-8")
+            with redirect_stdout(io.StringIO()):
+                code = rc.main([
+                    "record-live-page", "--input", str(input_path), "--pages", str(output),
+                ])
+            self.assertEqual(code, 0)
+            records = rc.load_jsonl(output)
+            self.assertEqual(len(records), 1)
+            snapshot = records[0]
+            self.assertEqual(snapshot["source_id"], "S001")
+            self.assertEqual(snapshot["retrieval_tool"], "connector_web_search.open_url")
+            self.assertEqual(snapshot["sha256_source"], "supplied")
+            self.assertEqual(snapshot["text"], self.live_retrieval_payload()["text"])
+            self.assertEqual(rc.verify_page_snapshot(snapshot), [])
+
+    def test_record_live_page_rejects_invalid_url_without_writing(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            input_path = root / "retrieval.json"
+            output = root / "pages.jsonl"
+            payload = self.live_retrieval_payload()
+            payload.update({
+                "requested_url": "file:///etc/passwd",
+                "final_url": "file:///etc/passwd",
+                "redirect_chain": ["file:///etc/passwd"],
+            })
+            input_path.write_text(json.dumps(payload), encoding="utf-8")
+            with redirect_stdout(io.StringIO()):
+                code = rc.main([
+                    "record-live-page", "--input", str(input_path), "--pages", str(output),
+                ])
+            self.assertEqual(code, 1)
+            self.assertFalse(output.exists())
+
+    def test_record_live_page_rejects_bad_snapshot_proof_without_writing(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            input_path = root / "retrieval.json"
+            output = root / "pages.jsonl"
+            payload = self.live_retrieval_payload()
+            payload["sha256"] = "0" * 64
+            input_path.write_text(json.dumps(payload), encoding="utf-8")
+            with redirect_stdout(io.StringIO()):
+                code = rc.main([
+                    "record-live-page", "--input", str(input_path), "--pages", str(output),
+                ])
+            self.assertEqual(code, 1)
+            self.assertFalse(output.exists())
+
+    def test_record_live_page_rejects_oversized_text(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            input_path = root / "retrieval.json"
+            output = root / "pages.jsonl"
+            payload = self.live_retrieval_payload()
+            payload["text"] = "x" * 20
+            payload["sha256"] = hashlib.sha256(payload["text"].encode("utf-8")).hexdigest()
+            input_path.write_text(json.dumps(payload), encoding="utf-8")
+            with redirect_stdout(io.StringIO()):
+                code = rc.main([
+                    "record-live-page", "--input", str(input_path), "--pages", str(output),
+                    "--max-text-bytes", "10",
+                ])
+            self.assertEqual(code, 1)
             self.assertFalse(output.exists())
 
 

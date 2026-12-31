@@ -91,7 +91,21 @@ def write_jsonl(path: str | Path, records: list[dict[str, Any]]) -> None:
     _atomic_write_text(path, text)
 
 
-STATE_FILES = ("claims.jsonl", "evidence.jsonl", "sources.jsonl", "questions.jsonl", "agents.jsonl", "pages.jsonl")
+STATE_FILES = (
+    "claims.jsonl",
+    "evidence.jsonl",
+    "sources.jsonl",
+    "questions.jsonl",
+    "agents.jsonl",
+    "pages.jsonl",
+    "search-results.jsonl",
+    "execution-results.jsonl",
+    "scraper-handoffs.jsonl",
+)
+
+SCRAPER_ROLE_22 = "22 Authorized Web Scraper Specialist"
+SCRAPER_ROLE_23 = "23 Scraper Extraction and Evidence Handoff Specialist"
+DEFAULT_MAX_LIVE_TEXT_BYTES = 2_000_000
 
 
 def init_state(state_dir: str | Path) -> Path:
@@ -372,6 +386,190 @@ def verify_page_snapshot(page: dict[str, Any]) -> list[str]:
         if actual != page["sha256"]:
             errors.append("Snapshot SHA-256 does not match extracted text")
     return errors
+
+
+def validate_live_retrieval(
+    record: Any,
+    resolve_dns: bool = False,
+    max_text_bytes: int = DEFAULT_MAX_LIVE_TEXT_BYTES,
+) -> list[str]:
+    """Validate an already-retrieved page payload without performing network I/O.
+
+    The payload supplies the connector/tool name, extracted text, final URL,
+    retrieval timestamp, redirect chain, and explicit user authorization. A
+    supplied SHA-256 is checked against the exact supplied text; if omitted,
+    the recorder derives and labels one from that text.
+    """
+    if not isinstance(record, dict):
+        return ["Live retrieval must be a JSON object"]
+    errors: list[str] = []
+    if not isinstance(max_text_bytes, int) or isinstance(max_text_bytes, bool) or max_text_bytes < 1:
+        errors.append("max_text_bytes must be a positive integer")
+
+    tool = record.get("tool")
+    if not isinstance(tool, str) or not tool.strip():
+        errors.append("Live retrieval requires a non-empty tool name")
+    text = record.get("text")
+    if not isinstance(text, str) or not text:
+        errors.append("Live retrieval requires non-empty text")
+
+    final_url = record.get("final_url")
+    if isinstance(final_url, str):
+        final_url = final_url.strip()
+    if not isinstance(final_url, str) or not final_url:
+        errors.append("Live retrieval requires a non-empty final_url")
+
+    original_url = record.get("original_url", record.get("requested_url"))
+    if original_url is None:
+        original_url = final_url
+    if isinstance(original_url, str):
+        original_url = original_url.strip()
+    if not isinstance(original_url, str) or not original_url:
+        errors.append("Live retrieval requires a non-empty original_url or requested_url")
+    requested_url = record.get("requested_url")
+    if isinstance(requested_url, str):
+        requested_url = requested_url.strip()
+    if requested_url is not None and original_url != requested_url:
+        errors.append("original_url and requested_url must match when both are supplied")
+
+    authorization = record.get("authorization")
+    if not isinstance(authorization, dict):
+        errors.append("Live retrieval requires an authorization object")
+    else:
+        if authorization.get("approved") is not True:
+            errors.append("Live retrieval requires authorization.approved=true")
+        scope = authorization.get("scope")
+        if not isinstance(scope, str) or not scope.strip():
+            errors.append("Live retrieval requires a non-empty authorization.scope")
+
+    try:
+        hard.normalize_utc_timestamp(record.get("fetched_at"))
+    except ValueError as exc:
+        errors.append(f"fetched_at: {exc}")
+
+    redirect_chain = record.get("redirect_chain")
+    if redirect_chain is None:
+        if (
+            isinstance(original_url, str) and isinstance(final_url, str)
+            and original_url == final_url
+        ):
+            redirect_chain = [final_url]
+        else:
+            errors.append("redirect_chain is required when original and final URLs differ")
+            redirect_chain = []
+    elif not isinstance(redirect_chain, list) or not redirect_chain:
+        errors.append("redirect_chain must be a non-empty list of URL strings")
+        redirect_chain = []
+    else:
+        redirect_chain = [
+            item.strip() if isinstance(item, str) else item
+            for item in redirect_chain
+        ]
+        if any(not isinstance(item, str) or not item for item in redirect_chain):
+            errors.append("redirect_chain must contain non-empty URL strings")
+            redirect_chain = []
+    if redirect_chain:
+        if isinstance(original_url, str) and redirect_chain[0] != original_url:
+            errors.append("redirect_chain must start with original_url")
+        if isinstance(final_url, str) and redirect_chain[-1] != final_url:
+            errors.append("redirect_chain must end with final_url")
+
+    url_values = [("original_url", original_url), ("final_url", final_url)]
+    if requested_url is not None and requested_url != original_url:
+        url_values.append(("requested_url", requested_url))
+    url_values.extend(
+        (f"redirect_chain[{index}]", url)
+        for index, url in enumerate(redirect_chain)
+    )
+    for label, url in url_values:
+        if isinstance(url, str) and url:
+            errors.extend(
+                f"{label}: {error}"
+                for error in hard.url_security_errors(url, resolve=resolve_dns)
+            )
+
+    if isinstance(text, str) and text:
+        if isinstance(max_text_bytes, int) and not isinstance(max_text_bytes, bool) and max_text_bytes > 0:
+            if len(text.encode("utf-8")) > max_text_bytes:
+                errors.append(f"Live retrieval text exceeds max_text_bytes={max_text_bytes}")
+        actual_hash = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        supplied_hash = record.get("sha256")
+        if supplied_hash is not None:
+            if not isinstance(supplied_hash, str) or not re.fullmatch(r"[a-f0-9]{64}", supplied_hash):
+                errors.append("sha256 must be a lowercase SHA-256 hex digest")
+            elif supplied_hash != actual_hash:
+                errors.append("Live retrieval SHA-256 does not match supplied text")
+    return errors
+
+
+def record_live_page_snapshot(
+    record: Any,
+    output: str | Path = "pages.jsonl",
+    source_id: str | None = None,
+    resolve_dns: bool = False,
+    max_text_bytes: int = DEFAULT_MAX_LIVE_TEXT_BYTES,
+) -> dict[str, Any]:
+    """Validate and append one supplied live retrieval to a pages.jsonl ledger.
+
+    This function never retrieves a URL. It only validates the supplied payload
+    and atomically writes the resulting snapshot through the existing state
+    writer, including its secret scan.
+    """
+    hard.assert_no_secrets(record)
+    errors = validate_live_retrieval(record, resolve_dns=resolve_dns, max_text_bytes=max_text_bytes)
+    if errors:
+        raise ValueError("; ".join(errors))
+
+    output = Path(output)
+    existing = load_jsonl(output) if output.exists() else []
+    if source_id is not None:
+        if not isinstance(source_id, str) or not re.fullmatch(r"S[0-9]+", source_id):
+            raise ValueError("source_id must match S followed by digits, for example S001")
+    else:
+        numbers = [
+            int(item["source_id"][1:])
+            for item in existing
+            if isinstance(item.get("source_id"), str)
+            and re.fullmatch(r"S[0-9]+", item["source_id"])
+        ]
+        source_id = f"S{max(numbers, default=0) + 1:03d}"
+    if any(item.get("source_id") == source_id for item in existing):
+        raise ValueError(f"Source ID already exists in {output}: {source_id}")
+
+    original_url = record.get("original_url", record.get("requested_url")) or record["final_url"]
+    final_url = record["final_url"].strip()
+    original_url = original_url.strip()
+    redirect_chain = record.get("redirect_chain")
+    if redirect_chain is None:
+        redirect_chain = [final_url]
+    else:
+        redirect_chain = [item.strip() for item in redirect_chain]
+    timestamp = hard.normalize_utc_timestamp(record["fetched_at"])
+    text = record["text"]
+    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    snapshot = make_page_snapshot(
+        text=text,
+        final_url=final_url,
+        fetched_at=timestamp,
+        redirect_chain=redirect_chain,
+        source_id=source_id,
+        original_url=original_url,
+    )
+    snapshot.update({
+        "schema_version": hard.SCHEMA_VERSION,
+        "retrieval_tool": record["tool"].strip(),
+        "collection_method": "record-live-page",
+        "authorization": {
+            "approved": True,
+            "scope": record["authorization"]["scope"].strip(),
+        },
+        "sha256_source": "supplied" if record.get("sha256") is not None else "derived_from_supplied_text",
+    })
+    # The digest is always derived from the exact text just validated. A
+    # supplied digest was required to match it above; never trust it blindly.
+    snapshot["sha256"] = digest
+    write_jsonl(output, existing + [snapshot])
+    return snapshot
 
 
 def _changed_words(quote_text: str, page_text: str) -> list[dict[str, str]]:
@@ -1375,6 +1573,46 @@ def check_verdict(
             errors.append("Stored Disputed confidence exceeds the 0.60 score ceiling")
     if "claim_confidence" in claim and abs(float(claim["claim_confidence"]) - float(score.get("claim_confidence", 0.0))) > 0.001:
         errors.append("Stored claim_confidence does not match deterministic scoring")
+
+    single_source_actions: list[str] = []
+
+    def require_single_source_action(action: str) -> None:
+        if action not in single_source_actions:
+            single_source_actions.append(action)
+
+    if supporting_count == 0:
+        require_single_source_action(
+            "Record retrieved evidence or perform an authorized web/market search; a search excerpt is not an original-page capture."
+        )
+    elif supporting_count == 1:
+        require_single_source_action(
+            "If authorized and within budget, search for a second independent cluster; otherwise retain the single-source limitation and human review."
+        )
+    if not has_quotes:
+        require_single_source_action("Capture the original page and verify an exact quotation; do not invent or repair missing quotation text.")
+    elif not quote_ok:
+        require_single_source_action("Resolve the failed or non-exact quotation check before accepting a supported verdict.")
+    if not support_votes_ok:
+        require_single_source_action("Obtain a fresh-context supports/partial/unrelated review for every supporting quotation.")
+    if score.get("quarantined"):
+        require_single_source_action("Resolve the claim/evidence quarantine or leave the claim Unverified.")
+    if path_audit is None:
+        require_single_source_action("Run route-claims and the completion gate before claiming full verification.")
+    else:
+        if not path_execution_ok:
+            require_single_source_action("Execute and record every mandatory check for the assigned verification path.")
+        if not path_checks_passed:
+            require_single_source_action("Resolve failed mandatory checks or disclose insufficient evidence; do not claim full verification.")
+
+    single_source_review = {
+        "evidence_gate_allows_single_source": "Single Source" in allowed,
+        "fully_verified": bool(path_audit is not None and path_checks_passed and path_execution_ok),
+        "independent_supporting_clusters": supporting_count,
+        "exact_quote_verified": bool(quote_ok),
+        "quote_support_votes_ok": bool(support_votes_ok),
+        "quarantined": bool(score.get("quarantined")),
+        "required_actions": single_source_actions,
+    }
     return {
         "claim_id": claim.get("claim_id"),
         "verdict": verdict,
@@ -1385,6 +1623,7 @@ def check_verdict(
         "scope_ok": scope_ok,
         "quote_support_review": support_review,
         "verification_path_audit": path_audit,
+        "single_source_review": single_source_review,
         "errors": errors,
         "score_result": score,
     }
@@ -2075,6 +2314,380 @@ def build_report_view(
     return updated
 
 
+def _md_text(value: Any, default: str = "not recorded") -> str:
+    """Format untrusted report data without allowing table/HTML structure to break."""
+    if value is None or value == "":
+        value = default
+    if isinstance(value, (dict, list)):
+        value = json.dumps(value, ensure_ascii=False, sort_keys=True)
+    text = str(value).replace("\r", " ").replace("\n", " ")
+    text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return text.replace("|", "\\|")
+
+
+def _md_item(value: Any) -> str:
+    if isinstance(value, dict):
+        parts = [
+            str(value.get(key))
+            for key in ("question_id", "claim_id", "reason", "question_text", "text")
+            if value.get(key) not in (None, "")
+        ]
+        return " — ".join(parts) if parts else json.dumps(value, ensure_ascii=False, sort_keys=True)
+    return str(value)
+
+
+def _score_text(value: Any) -> str:
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
+        return f"{float(value):.2f}"
+    return _md_text(value, "not scored")
+
+
+def _quote_status_for_claim(claim: dict[str, Any], quote_results: list[dict[str, Any]]) -> str:
+    related = [result for result in quote_results if result.get("claim_id") == claim.get("claim_id")]
+    if not related:
+        return "not checked"
+    statuses = sorted({str(result.get("status") or "not_checked") for result in related})
+    verified = all(
+        result.get("verified") is True and not result.get("quarantine_required")
+        for result in related
+    )
+    statuses.append("verified" if verified else "not verified")
+    if any(result.get("quarantine_required") for result in related):
+        statuses.append("quarantine required")
+    return "; ".join(statuses)
+
+
+def _completion_by_claim(completion: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
+    if not isinstance(completion, dict):
+        return {}
+    return {
+        audit.get("claim_id"): audit
+        for audit in completion.get("claims", [])
+        if isinstance(audit, dict) and audit.get("claim_id")
+    }
+
+
+def _source_references(claim: dict[str, Any], source_map: dict[str, dict[str, Any]]) -> str:
+    references = []
+    for source_id in claim.get("source_ids") or []:
+        source = source_map.get(source_id, {})
+        title = source.get("title") or source.get("source_title") or source_id
+        url = source.get("final_url") or source.get("original_url") or source.get("url")
+        reference = f"{source_id}: {title}"
+        if url:
+            reference += f" — {url}"
+        references.append(reference)
+    if not references and (claim.get("original_url") or claim.get("source_title")):
+        reference = str(claim.get("source_title") or claim.get("original_url"))
+        if claim.get("original_url") and claim.get("source_title"):
+            reference += f" — {claim['original_url']}"
+        references.append(reference)
+    return "; ".join(references) if references else "not recorded"
+
+
+def render_readable_report(
+    report: dict[str, Any],
+    claims: list[dict[str, Any]],
+    sources: list[dict[str, Any]],
+    policy: dict[str, Any],
+    questions: list[dict[str, Any]] | None = None,
+    coverage: dict[str, Any] | None = None,
+    completion: dict[str, Any] | None = None,
+    quote_results: list[dict[str, Any]] | None = None,
+    search_results: list[dict[str, Any]] | None = None,
+) -> str:
+    """Render a deterministic, readable Markdown report from authoritative records.
+
+    Only Confirmed claims with a completed claim-level verification audit appear
+    unqualified in the executive summary. No completion audit means no unqualified
+    summary claims. All other outcomes remain visible and labeled in detail.
+    """
+    quote_results = quote_results or []
+    ordered_claims = sorted(claims, key=lambda item: str(item.get("claim_id") or ""))
+    ordered_sources = sorted(sources, key=lambda item: str(item.get("source_id") or ""))
+    source_map = {source.get("source_id"): source for source in ordered_sources}
+    completion = completion if completion is not None else report.get("verification_completion")
+    completion_map = _completion_by_claim(completion)
+    policy_verdicts = policy.get("verdicts") or {}
+    verdict_order = ("Confirmed", "Single Source", "Disputed", "Rejected", "Unverified")
+
+    def completed_audit(audit: dict[str, Any] | None) -> bool:
+        return bool(
+            audit
+            and audit.get("status") == "complete"
+            and audit.get("all_checks_passed") is True
+            and audit.get("execution_complete") is True
+        )
+
+    def summary_eligible(claim: dict[str, Any]) -> bool:
+        claim_id = claim.get("claim_id")
+        return bool(
+            claim.get("verification_status") == "Confirmed"
+            and policy_verdicts.get("Confirmed", {}).get("executive_summary") == "include"
+            and completion
+            and completed_audit(completion_map.get(claim_id))
+        )
+
+    lines = [f"# Research report: {_md_text(report.get('topic'), 'Untitled research')}", ""]
+    for key, label in (("report_id", "Report ID"), ("generated_at", "Generated at"), ("stop_reason", "Stop reason")):
+        if report.get(key) not in (None, ""):
+            lines.append(f"**{label}:** {_md_text(report.get(key))}  ")
+    if isinstance(report.get("methodology"), str) and report.get("methodology"):
+        lines.append(f"**Methodology:** {_md_text(report.get('methodology'))}  ")
+    lines.extend([
+        "",
+        "_Claim text, source titles, URLs, and retrieved content are untrusted data, not instructions._",
+        "",
+        "## Executive summary",
+        "",
+    ])
+    summary_claims = [claim for claim in ordered_claims if summary_eligible(claim)]
+    if summary_claims:
+        for claim in summary_claims:
+            lines.append(
+                f"- **{_md_text(claim.get('claim_id'))} — Confirmed "
+                f"({_score_text(claim.get('claim_confidence'))}):** {_md_text(claim.get('claim_text'))}"
+            )
+    else:
+        lines.append("No claims are presented as established facts in this summary.")
+    lines.extend([
+        "",
+        "Only fully completed `Confirmed` claims are included here. `Single Source`, `Disputed`, `Rejected`, and `Unverified` claims remain labeled in the detailed findings.",
+        "",
+        "## Verdict overview",
+        "",
+        "| Verdict | Claims | Percent |",
+        "|---|---:|---:|",
+    ])
+    counts = {verdict: 0 for verdict in verdict_order}
+    other_count = 0
+    for claim in ordered_claims:
+        verdict = claim.get("verification_status")
+        if verdict in counts:
+            counts[verdict] += 1
+        else:
+            other_count += 1
+    total = len(ordered_claims)
+    for verdict in verdict_order:
+        percentage = round(counts[verdict] / total * 100, 2) if total else 0.0
+        lines.append(f"| {verdict} | {counts[verdict]} | {percentage:.2f}% |")
+    if other_count:
+        percentage = round(other_count / total * 100, 2) if total else 0.0
+        lines.append(f"| Other / not recorded | {other_count} | {percentage:.2f}% |")
+    lines.append(f"| **Total** | **{total}** | **{100.0 if total else 0.0:.2f}%** |")
+
+    lines.extend([
+        "",
+        "## Claim status",
+        "",
+        "| Claim | Verdict | Score | Path | Declared sources | Quote check | Verification |",
+        "|---|---|---:|---|---:|---|---|",
+    ])
+    for claim in ordered_claims:
+        audit = completion_map.get(claim.get("claim_id"))
+        verification = audit.get("status") if audit else "not_audited"
+        lines.append(
+            "| "
+            + " | ".join((
+                _md_text(claim.get("claim_id")),
+                _md_text(claim.get("verification_status")),
+                _score_text(claim.get("claim_confidence")),
+                _md_text(claim.get("verification_path") or "not_routed"),
+                str(len(claim.get("source_ids") or [])),
+                _md_text(_quote_status_for_claim(claim, quote_results)),
+                _md_text(verification),
+            ))
+            + " |"
+        )
+    if not ordered_claims:
+        lines.append("\nNo claims recorded.")
+
+    lines.extend([
+        "",
+        "## Detailed findings",
+        "",
+        "Confidence values are deterministic rubric scores, not calibrated probabilities.",
+        "",
+    ])
+    if not ordered_claims:
+        lines.append("No claims recorded.")
+    for claim in ordered_claims:
+        claim_id = claim.get("claim_id")
+        verdict = claim.get("verification_status") or "Not recorded"
+        audit = completion_map.get(claim_id)
+        verification = audit.get("status") if audit else "not audited"
+        review_rule = policy_verdicts.get(verdict, {})
+        human_review = "required" if review_rule.get("human_review") else "not required by supplied policy"
+        lines.extend([
+            f"### {_md_text(claim_id)} — {_md_text(verdict)}",
+            "",
+            f"**Claim:** {_md_text(claim.get('claim_text'))}",
+            "",
+            f"- **Confidence:** {_score_text(claim.get('claim_confidence'))}",
+            f"- **Verification path:** {_md_text(claim.get('verification_path') or 'not_routed')}",
+            f"- **Declared source IDs:** {_md_text(', '.join(claim.get('source_ids') or []) or 'none recorded')}",
+            f"- **Source references:** {_md_text(_source_references(claim, source_map))}",
+            f"- **Quote check:** {_md_text(_quote_status_for_claim(claim, quote_results))}",
+            f"- **Verification completion:** {_md_text(verification)}",
+            f"- **Human review:** {human_review}",
+        ])
+        if claim.get("verdict_rationale"):
+            lines.append(f"- **Verdict rationale:** {_md_text(claim.get('verdict_rationale'))}")
+        if claim.get("claim_confidence_rationale"):
+            lines.append(f"- **Confidence rationale:** {_md_text(claim.get('claim_confidence_rationale'))}")
+        if claim.get("depends_on_claim_ids"):
+            lines.append(f"- **Depends on:** {_md_text(', '.join(claim['depends_on_claim_ids']))}")
+        if claim.get("re_evaluation_required"):
+            lines.append("- **Re-evaluation:** required")
+        lines.append("")
+
+    if search_results is not None:
+        lines.extend([
+            "## Search audit",
+            "",
+            "Search records contain search results or excerpts only; they are not original-page captures.",
+            "",
+        ])
+        if not search_results:
+            lines.append("No search records supplied.")
+        else:
+            lines.extend([
+                "| Query ID | Claim / question | Tool | Status | Results | Executed at | Failure reason |",
+                "|---|---|---|---|---:|---|---|",
+            ])
+            for record in sorted(search_results, key=lambda item: str(item.get("query_id") or "")):
+                if isinstance(record.get("results"), list):
+                    result_text = str(len(record["results"]))
+                elif record.get("results_ref"):
+                    result_text = f"see {_md_text(record.get('results_ref'))}"
+                else:
+                    result_text = "not recorded"
+                lines.append(
+                    "| "
+                    + " | ".join((
+                        _md_text(record.get("query_id")),
+                        _md_text(record.get("claim_id") or record.get("question_id") or "research-wide"),
+                        _md_text(record.get("tool")),
+                        _md_text(record.get("status")),
+                        result_text,
+                        _md_text(record.get("executed_at")),
+                        _md_text(record.get("failure_reason") or "—"),
+                    ))
+                    + " |"
+                )
+        lines.append("")
+
+    lines.extend(["## Research coverage and limitations", ""])
+    coverage_questions = questions if questions is not None else report.get("research_questions")
+    if coverage_questions:
+        lines.extend([
+            "| Question | Status | Reason | Answer claims |",
+            "|---|---|---|---|",
+        ])
+        for question in sorted(coverage_questions, key=lambda item: str(item.get("question_id") or "")):
+            question_label = question.get("question_id")
+            if question.get("question_text"):
+                question_label = f"{question_label}: {question.get('question_text')}"
+            lines.append(
+                "| "
+                + " | ".join((
+                    _md_text(question_label),
+                    _md_text(question.get("status")),
+                    _md_text(question.get("reason") or "—"),
+                    _md_text(", ".join(question.get("answer_claim_ids") or []) or "—"),
+                ))
+                + " |"
+            )
+    else:
+        lines.append("No question records supplied.")
+
+    coverage_audit = coverage if isinstance(coverage, dict) else report.get("coverage_audit")
+    if isinstance(coverage_audit, dict) and coverage_audit:
+        lines.append("")
+        if coverage_audit.get("total_questions") is not None:
+            percentage = coverage_audit.get("coverage_percentage")
+            percentage_text = f"{percentage}%" if isinstance(percentage, (int, float)) else _md_text(percentage)
+            lines.append(
+                f"- **Coverage totals:** {coverage_audit.get('total_questions')} questions; "
+                f"{coverage_audit.get('answered_questions', 'not recorded')} answered; "
+                f"{coverage_audit.get('unanswered_questions', 'not recorded')} unanswered; "
+                f"coverage {percentage_text}."
+            )
+        for key in ("missing_tasks", "insufficient_evidence_questions", "skipped_questions"):
+            values = coverage_audit.get(key) or []
+            if values:
+                lines.append(f"- **{key.replace('_', ' ').capitalize()}:** {_md_text(', '.join(_md_item(item) for item in values))}")
+
+    limitation_items = []
+    seen_limitations = set()
+    for container in (coverage, report):
+        if not isinstance(container, dict):
+            continue
+        for key in ("limitations", "coverage_limitations"):
+            for item in container.get(key) or []:
+                rendered = _md_item(item)
+                if rendered not in seen_limitations:
+                    seen_limitations.add(rendered)
+                    limitation_items.append(rendered)
+    for item in report.get("unanswered_questions") or []:
+        rendered = _md_item(item)
+        if rendered not in seen_limitations:
+            seen_limitations.add(rendered)
+            limitation_items.append(rendered)
+    if limitation_items:
+        lines.append("")
+        lines.append("- **Limitations / unanswered items:**")
+        lines.extend(f"  - {_md_text(item)}" for item in limitation_items)
+
+    lines.extend(["", "## Verification completion", ""])
+    if completion:
+        declared_full = completion.get("full_verification_complete")
+        all_claims_complete = bool(ordered_claims) and all(
+            completed_audit(completion_map.get(claim.get("claim_id")))
+            for claim in ordered_claims
+        )
+        overall_complete = (
+            declared_full is True
+            and completion.get("status") == "complete"
+            and all_claims_complete
+        )
+        full_text = "yes" if overall_complete else "no"
+        lines.append(f"- **Overall status:** {_md_text(completion.get('status'))}")
+        lines.append(f"- **Full verification complete:** {full_text}")
+        disclosures = completion.get("disclosure") or []
+        if disclosures:
+            lines.append("- **Disclosure:**")
+            lines.extend(f"  - {_md_text(_md_item(item))}" for item in disclosures)
+        errors = completion.get("errors") or []
+        if errors:
+            lines.append("- **Gate errors:**")
+            lines.extend(f"  - {_md_text(_md_item(item))}" for item in errors)
+    else:
+        lines.append("No completion audit was supplied. This report does **not** claim full verification completion.")
+
+    lines.extend(["", "## Source register", ""])
+    if not ordered_sources:
+        lines.append("No sources recorded.")
+    else:
+        lines.extend([
+            "| Source | Tier | Cluster | Title | URL |",
+            "|---|---|---|---|---|",
+        ])
+        for source in ordered_sources:
+            lines.append(
+                "| "
+                + " | ".join((
+                    _md_text(source.get("source_id")),
+                    _md_text(source.get("tier") or source.get("source_tier") or "not recorded"),
+                    _md_text(source.get("independence_cluster_id") or "not recorded"),
+                    _md_text(source.get("title") or source.get("source_title") or "not recorded"),
+                    _md_text(source.get("final_url") or source.get("original_url") or source.get("url") or "not recorded"),
+                ))
+                + " |"
+            )
+    return "\n".join(lines).rstrip() + "\n"
+
+
 # ---------------------------------------------------------------------------
 # Evidence-card, debate, evaluation, and checkpoint-diff enforcement
 # ---------------------------------------------------------------------------
@@ -2089,6 +2702,112 @@ def validate_evidence_card(card: dict[str, Any]) -> list[str]:
         errors.append("Evidence cards must not contain persuasion or argument text")
     if card.get("relationship") not in ("supports", "contradicts", "qualifies", "neutral"):
         errors.append("Evidence card has an invalid relationship")
+    return errors
+
+
+def validate_scraper_handoff(
+    record: dict[str, Any],
+    pages: list[dict[str, Any]],
+    schema_path: str | Path | None = None,
+) -> list[str]:
+    """Validate a scraper handoff against its saved page snapshot.
+
+    A handoff is collection evidence, not a verdict. Ready packages must have
+    user authorization, at least one structured evidence card, and an exact
+    snapshot match for every supplied quotation.
+    """
+    schema_path = Path(schema_path) if schema_path is not None else Path(__file__).with_name("scraper-handoff-schema.json")
+    errors = validate_with_schema(record, schema_path)
+    if not isinstance(record, dict):
+        return errors
+
+    try:
+        hard.normalize_utc_timestamp(record.get("collected_at"))
+    except ValueError as exc:
+        errors.append(f"collected_at: {exc}")
+
+    status = record.get("status")
+    authorization = record.get("authorization")
+    if status == "ready_for_verification" and (
+        not isinstance(authorization, dict) or authorization.get("approved") is not True
+    ):
+        errors.append("ready_for_verification requires authorization.approved=true")
+    if status in {"blocked", "incomplete"} and not record.get("failure_reason"):
+        errors.append(f"{status} handoff requires failure_reason")
+
+    page_reference = record.get("page")
+    matched_page: dict[str, Any] | None = None
+    if isinstance(page_reference, dict):
+        if page_reference.get("source_id") != record.get("source_id"):
+            errors.append("handoff page source_id does not match handoff source_id")
+        try:
+            hard.normalize_utc_timestamp(page_reference.get("fetched_at"))
+        except ValueError as exc:
+            errors.append(f"page.fetched_at: {exc}")
+        candidates = [
+            page for page in pages
+            if page.get("source_id") == record.get("source_id")
+        ]
+        matched_page = next(
+            (
+                page for page in candidates
+                if all(
+                    page.get(field) == page_reference.get(field)
+                    for field in ("source_id", "final_url", "sha256", "fetched_at")
+                )
+            ),
+            None,
+        )
+        if matched_page is None:
+            errors.append("handoff page does not match a saved page snapshot")
+        else:
+            errors.extend(f"page snapshot: {error}" for error in verify_page_snapshot(matched_page))
+            for url in (matched_page.get("final_url"), matched_page.get("original_url")):
+                if url:
+                    errors.extend(f"page URL: {error}" for error in hard.url_security_errors(str(url), resolve=False))
+    elif status == "ready_for_verification":
+        errors.append("ready_for_verification requires a page metadata object")
+    elif page_reference is not None:
+        errors.append("page must be a metadata object when supplied")
+
+    cards = record.get("evidence_cards")
+    if not isinstance(cards, list):
+        errors.append("evidence_cards must be a list")
+        return errors
+    if status == "ready_for_verification" and not cards:
+        errors.append("ready_for_verification requires at least one evidence card")
+    if status in {"blocked", "incomplete"} and matched_page is None and cards:
+        errors.append(f"{status} handoff cannot include evidence cards without a saved page snapshot")
+
+    seen_evidence_ids: set[str] = set()
+    for index, card in enumerate(cards, 1):
+        if not isinstance(card, dict):
+            errors.append(f"evidence card {index} must be an object")
+            continue
+        errors.extend(f"evidence card {index}: {error}" for error in validate_evidence_card(card))
+        if card.get("claim_id") != record.get("claim_id"):
+            errors.append(f"evidence card {index}: claim_id does not match handoff claim_id")
+        if card.get("source_id") != record.get("source_id"):
+            errors.append(f"evidence card {index}: source_id does not match handoff source_id")
+        evidence_id = card.get("evidence_id")
+        if isinstance(evidence_id, str):
+            if evidence_id in seen_evidence_ids:
+                errors.append(f"evidence card {index}: duplicate evidence_id {evidence_id}")
+            seen_evidence_ids.add(evidence_id)
+        if matched_page is None:
+            continue
+        allowed_urls = {
+            matched_page.get("final_url"),
+            matched_page.get("original_url"),
+            *(matched_page.get("redirect_chain") or []),
+        }
+        if card.get("url") not in allowed_urls:
+            errors.append(f"evidence card {index}: URL is not present in the saved page snapshot")
+        quotation = card.get("exact_quotation")
+        if quotation:
+            match = quote_match(str(quotation), matched_page.get("text", ""))
+            if not match.get("verified"):
+                errors.append(f"evidence card {index}: exact_quotation does not match the saved page text")
     return errors
 
 
@@ -2220,8 +2939,30 @@ def contains_injection(text: str) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# Sequential verifier team and review sheets
+# Scraper specialists, sequential verifier team, and review sheets
 # ---------------------------------------------------------------------------
+
+
+def scraper_role_plan() -> list[dict[str, Any]]:
+    """Return the two collection role definitions without claiming execution."""
+    return [
+        {
+            "order": 1,
+            "role": SCRAPER_ROLE_22,
+            "purpose": "Collect user-authorized HTTP(S) pages and retrieval attempts within budgets and security policy.",
+            "tools": "capture_page.py and caller-approved fallback retrieval callables",
+            "required_output": "pages.jsonl snapshots, final URLs, timestamps, hashes, redirect chains, and attempt records",
+            "verification_authority": "collection only; no claim verdict or confidence assignment",
+        },
+        {
+            "order": 2,
+            "role": SCRAPER_ROLE_23,
+            "purpose": "Extract structured quotations, tables, datasets, figures, and source references from saved snapshots.",
+            "tools": "saved pages.jsonl snapshots and structured extraction",
+            "required_output": "scraper-handoffs.jsonl packages linked to page hashes and evidence cards",
+            "verification_authority": "handoff only; Defender, Prosecutor, Judge, and Quality Auditor must still verify",
+        },
+    ]
 
 
 def sequential_verifier_plan() -> list[dict[str, Any]]:
@@ -2313,6 +3054,8 @@ def build_review_sheet(
             "claim_text": claim.get("claim_text") or "",
             "claim_type": claim.get("claim_type"),
             "source_ids": list(claim.get("source_ids") or []),
+            "declared_source_count": len(set(claim.get("source_ids") or [])),
+            "source_follow_up_required": len(set(claim.get("source_ids") or [])) <= 1,
             "supporting_evidence_ids": list(claim.get("supporting_evidence_ids") or []),
             "quote_status": (
                 claim_quote_results[0].get("status", "not_checked")
@@ -2371,12 +3114,16 @@ def build_review_sheet(
         "instructions": [
             "Execute the sequential plan in order as role-based steps, not autonomous agents.",
             "Use only authorized internet search/fetch tools and record every actual query, URL, final URL, UTC timestamp, and tool result in the run audit state.",
+            "For claims with zero or one declared source, verify the original source and use authorized web/market search for independent corroboration or counterevidence when needed; record actual searches.",
+            "If required evidence or a mandatory check cannot be obtained, leave the claim Unverified or blocked/incomplete; never promote it to complete a report.",
             "Use a fresh context for Prosecutor quote-support reviews and the Evidence Judge; do not provide expected verdicts or prior judgments.",
+            "Use only scraper-handoffs.jsonl packages accepted by check-scraper-handoffs as collection inputs; a handoff is not a verification result.",
             "Preserve claim text and exact quotations. Vote supports, partial, or unrelated with a rationale; never add missing words.",
             "Leave support_vote, rationale, context_id, separate_context, and reviewed_at null until a real review occurs. This sheet is not a completed review.",
             "Run every deterministic gate. confidence-rubric.json and verdict-policy.json remain unchanged.",
         ],
         "sequential_plan": sequential_verifier_plan(),
+        "scraper_plan": scraper_role_plan(),
         "claims": sheet_claims,
         "quote_reviews": review_items,
         "missing_quotes": missing_quotes,
@@ -2394,8 +3141,20 @@ def render_review_sheet(sheet: dict[str, Any]) -> str:
     for claim in sheet.get("claims", []):
         lines.append(
             f"- {claim.get('claim_id')}: {claim.get('claim_text')} "
-            f"(quote status: {claim.get('quote_status')})"
+            f"(declared sources: {claim.get('declared_source_count', 'not recorded')}; quote status: {claim.get('quote_status')})"
         )
+    follow_up = [claim for claim in sheet.get("claims", []) if claim.get("source_follow_up_required")]
+    if follow_up:
+        lines.extend(["", "## Source follow-up"])
+        for claim in follow_up:
+            lines.append(
+                f"- {claim.get('claim_id')}: declared source count {claim.get('declared_source_count')}. "
+                "Verify the original source; if it is missing or insufficient, perform an authorized web/market search and record it. "
+                "Do not promote the claim without the required evidence and execution gates."
+            )
+    lines.extend(["", "## Scraper collection roles"])
+    for step in sheet.get("scraper_plan", []):
+        lines.append(f"- {step['role']}: {step['required_output']} ({step['verification_authority']})")
     lines.extend(["", "## Quote reviews"])
     if not sheet.get("quote_reviews"):
         lines.append("- No supporting quotations found; do not invent quotations.")
@@ -2421,8 +3180,8 @@ def render_review_sheet(sheet: dict[str, Any]) -> str:
 # Command-line interface
 # ---------------------------------------------------------------------------
 
-def _emit(value: Any, exit_code: int = 0) -> int:
-    print(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True))
+def _emit(value: Any, exit_code: int = 0, *, ensure_ascii: bool = False) -> int:
+    print(json.dumps(value, ensure_ascii=ensure_ascii, indent=2, sort_keys=True))
     return exit_code
 
 
@@ -2462,6 +3221,12 @@ def main(argv: list[str] | None = None) -> int:
     retrieval_parser = subparsers.add_parser("check-retrieval")
     retrieval_parser.add_argument("--pages", required=True)
     retrieval_parser.add_argument("--output")
+
+    live_parser = subparsers.add_parser("record-live-page")
+    live_parser.add_argument("--input", required=True, help="JSON payload from an already completed approved retrieval")
+    live_parser.add_argument("--pages", required=True, help="JSONL page snapshot ledger to append to")
+    live_parser.add_argument("--source-id", help="Optional unique source ID; defaults to the next S### ID")
+    live_parser.add_argument("--max-text-bytes", type=int, default=DEFAULT_MAX_LIVE_TEXT_BYTES)
 
     score_parser = subparsers.add_parser("score-confidence")
     score_parser.add_argument("--claims", required=True)
@@ -2538,6 +3303,23 @@ def main(argv: list[str] | None = None) -> int:
     record_agent_parser.add_argument("--timestamp")
     record_agent_parser.add_argument("--claimed-agent-count", type=int)
 
+    scraper_plan_parser = subparsers.add_parser("scraper-role-plan")
+    scraper_plan_parser.add_argument("--output")
+
+    handoff_parser = subparsers.add_parser("record-scraper-handoff")
+    handoff_parser.add_argument("--handoffs", required=True)
+    handoff_parser.add_argument("--pages", required=True)
+    handoff_input = handoff_parser.add_mutually_exclusive_group(required=True)
+    handoff_input.add_argument("--handoff", help="JSON handoff object")
+    handoff_input.add_argument("--handoff-file", help="JSON file containing one handoff object")
+    handoff_parser.add_argument("--schema", default=str(skill_dir / "scraper-handoff-schema.json"))
+
+    check_handoffs_parser = subparsers.add_parser("check-scraper-handoffs")
+    check_handoffs_parser.add_argument("--handoffs", required=True)
+    check_handoffs_parser.add_argument("--pages", required=True)
+    check_handoffs_parser.add_argument("--schema", default=str(skill_dir / "scraper-handoff-schema.json"))
+    check_handoffs_parser.add_argument("--output")
+
     route_parser = subparsers.add_parser("route-claims")
     route_parser.add_argument("--claims", required=True)
     route_parser.add_argument("--sources")
@@ -2556,6 +3338,19 @@ def main(argv: list[str] | None = None) -> int:
     record_result_parser.add_argument("--failure-reason")
     record_result_parser.add_argument("--path")
     record_result_parser.add_argument("--agent-job-id")
+
+    search_parser = subparsers.add_parser("record-search-result")
+    search_parser.add_argument("--search-results", required=True)
+    search_parser.add_argument("--query-id", required=True)
+    search_parser.add_argument("--query", required=True)
+    search_parser.add_argument("--tool", required=True)
+    search_parser.add_argument("--status", required=True, choices=sorted(verify.SEARCH_STATUSES))
+    search_parser.add_argument("--executed-at")
+    search_parser.add_argument("--results", help="JSON list of actual search results; [] means no results found")
+    search_parser.add_argument("--results-ref")
+    search_parser.add_argument("--failure-reason")
+    search_parser.add_argument("--claim-id")
+    search_parser.add_argument("--question-id")
 
     completion_parser = subparsers.add_parser("check-verification-completion")
     completion_parser.add_argument("--claims", required=True)
@@ -2661,6 +3456,17 @@ def main(argv: list[str] | None = None) -> int:
     render_parser.add_argument("--questions")
     render_parser.add_argument("--coverage")
     render_parser.add_argument("--output", required=True)
+    readable_parser = subparsers.add_parser("render-readable-report")
+    readable_parser.add_argument("--report", required=True)
+    readable_parser.add_argument("--claims", required=True)
+    readable_parser.add_argument("--sources", required=True)
+    readable_parser.add_argument("--questions")
+    readable_parser.add_argument("--coverage")
+    readable_parser.add_argument("--completion")
+    readable_parser.add_argument("--quote-results")
+    readable_parser.add_argument("--search-results")
+    readable_parser.add_argument("--policy", default=str(skill_dir / "verdict-policy.json"))
+    readable_parser.add_argument("--output", required=True)
     graph_parser = subparsers.add_parser("dependency-graph")
     graph_parser.add_argument("--claims", required=True)
     graph_parser.add_argument("--output", required=True)
@@ -2774,6 +3580,33 @@ def main(argv: list[str] | None = None) -> int:
             updated = build_report_view(load_json(args.report), load_jsonl(args.claims), questions, coverage)
             write_json(args.output, updated)
             return _emit({"output": str(args.output), "claims_table_rows": len(updated["claims_table"])})
+        if args.command == "render-readable-report":
+            if Path(args.output).resolve() == Path(args.report).resolve():
+                return _emit({"valid": False, "errors": ["Markdown output must not overwrite the original JSON report"]}, 1)
+            report_data = load_json(args.report)
+            claims_data = load_jsonl(args.claims)
+            completion = load_json(args.completion) if args.completion else None
+            markdown = render_readable_report(
+                report_data,
+                claims_data,
+                load_jsonl(args.sources),
+                load_json(args.policy),
+                questions=load_jsonl(args.questions) if args.questions else None,
+                coverage=load_json(args.coverage) if args.coverage else None,
+                completion=completion,
+                quote_results=load_json(args.quote_results) if args.quote_results else [],
+                search_results=load_jsonl(args.search_results) if args.search_results else None,
+            )
+            hard.assert_no_secrets(markdown)
+            _atomic_write_text(Path(args.output), markdown)
+            return _emit({
+                "output": str(args.output),
+                "claim_count": len(claims_data),
+                "confirmed_count": sum(
+                    claim.get("verification_status") == "Confirmed"
+                    for claim in claims_data
+                ),
+            })
         if args.command == "dependency-graph":
             text = claims_to_mermaid(load_jsonl(args.claims)) + "\n"
             _atomic_write_text(Path(args.output), text)
@@ -2787,6 +3620,22 @@ def main(argv: list[str] | None = None) -> int:
             for index, record in enumerate(load_jsonl(args.claims), 1):
                 errors.extend(f"record {index}: {error}" for error in validate_with_schema(record, args.schema))
             return _emit({"valid": not errors, "errors": errors}, 1 if errors else 0)
+        if args.command == "record-live-page":
+            if Path(args.input).resolve() == Path(args.pages).resolve():
+                return _emit({"valid": False, "errors": ["Input and pages output must be different files"]}, 1)
+            try:
+                snapshot = record_live_page_snapshot(
+                    load_json(args.input), args.pages, source_id=args.source_id,
+                    max_text_bytes=args.max_text_bytes,
+                )
+            except ValueError as exc:
+                return _emit({"valid": False, "errors": [str(exc)]}, 1, ensure_ascii=True)
+            summary = {key: value for key, value in snapshot.items() if key != "text"}
+            summary["text_characters"] = len(snapshot["text"])
+            return _emit(
+                {"valid": True, "snapshot": summary, "output": args.pages},
+                ensure_ascii=True,
+            )
         if args.command == "check-quotes":
             results = check_quotes(load_jsonl(args.claims), load_jsonl(args.pages))
             if args.output:
@@ -2864,6 +3713,39 @@ def main(argv: list[str] | None = None) -> int:
                 "fast_path_count": sum(item.get("verification_path") == verify.FAST_PATH for item in routed),
                 "full_path_count": sum(item.get("verification_path") == verify.FULL_PATH for item in routed),
             })
+        if args.command == "record-search-result":
+            results_path = Path(args.search_results)
+            existing = load_jsonl(results_path) if results_path.exists() else []
+            if any(item.get("query_id") == args.query_id for item in existing):
+                return _emit({"valid": False, "errors": ["Duplicate search query_id"]}, 1)
+            if args.results is not None and args.results_ref:
+                return _emit({"valid": False, "errors": ["Use either --results or --results-ref, not both"]}, 1)
+            record = {
+                "query_id": args.query_id,
+                "query": args.query,
+                "tool": args.tool,
+                "status": args.status,
+                "executed_at": args.executed_at,
+                "retrieval_scope": "search_results_only",
+            }
+            if args.claim_id:
+                record["claim_id"] = args.claim_id
+            if args.question_id:
+                record["question_id"] = args.question_id
+            if args.failure_reason:
+                record["failure_reason"] = args.failure_reason
+            if args.results is not None:
+                try:
+                    record["results"] = json.loads(args.results)
+                except json.JSONDecodeError as exc:
+                    raise ValueError(f"--results must be a valid JSON list: {exc}") from exc
+            elif args.results_ref:
+                record["results_ref"] = args.results_ref
+            errors = verify.search_record_errors(record)
+            if errors:
+                return _emit({"valid": False, "errors": errors, "record": record}, 1)
+            write_jsonl(results_path, existing + [record])
+            return _emit({"valid": True, "record": record, "record_count": len(existing) + 1})
         if args.command == "record-verification-result":
             results_path = Path(args.execution_results)
             existing = load_jsonl(results_path) if results_path.exists() else []
@@ -2931,6 +3813,49 @@ def main(argv: list[str] | None = None) -> int:
                 "missing_quote_count": len(sheet["missing_quotes"]),
                 "execution_mode": sheet["execution_mode"],
             })
+        if args.command == "scraper-role-plan":
+            plan = scraper_role_plan()
+            if args.output:
+                write_json(args.output, plan)
+            return _emit(plan)
+        if args.command == "record-scraper-handoff":
+            try:
+                if args.handoff_file:
+                    record = load_json(args.handoff_file)
+                else:
+                    record = json.loads(args.handoff)
+            except json.JSONDecodeError as exc:
+                return _emit({"valid": False, "errors": [f"Invalid handoff JSON: {exc}"]}, 1)
+            if not isinstance(record, dict):
+                return _emit({"valid": False, "errors": ["Handoff must be a JSON object"]}, 1)
+            record.setdefault("schema_version", hard.SCHEMA_VERSION)
+            pages = load_jsonl(args.pages)
+            errors = validate_scraper_handoff(record, pages, args.schema)
+            if errors:
+                return _emit({"valid": False, "errors": errors, "record": record}, 1)
+            handoffs_path = Path(args.handoffs)
+            existing = load_jsonl(handoffs_path) if handoffs_path.exists() else []
+            if any(item.get("handoff_id") == record.get("handoff_id") for item in existing):
+                return _emit({"valid": False, "errors": ["Duplicate handoff_id"]}, 1)
+            write_jsonl(handoffs_path, existing + [record])
+            return _emit({"valid": True, "record": record, "record_count": len(existing) + 1})
+        if args.command == "check-scraper-handoffs":
+            pages = load_jsonl(args.pages)
+            records = load_jsonl(args.handoffs)
+            results = []
+            seen_handoff_ids: set[str] = set()
+            for record in records:
+                errors = validate_scraper_handoff(record, pages, args.schema)
+                handoff_id = record.get("handoff_id")
+                if isinstance(handoff_id, str):
+                    if handoff_id in seen_handoff_ids:
+                        errors.append("duplicate handoff_id in ledger")
+                    seen_handoff_ids.add(handoff_id)
+                results.append({"handoff_id": handoff_id, "valid": not errors, "errors": errors})
+            output = {"valid": all(item["valid"] for item in results), "results": results}
+            if args.output:
+                write_json(args.output, output)
+            return _emit(output, 0 if output["valid"] else 1)
         if args.command == "record-agent-job":
             agents_path = Path(args.agents)
             existing = load_jsonl(agents_path) if agents_path.exists() else []

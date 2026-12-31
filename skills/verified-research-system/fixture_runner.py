@@ -377,7 +377,7 @@ def main() -> int:
             }
             for result in results
         ],
-        "note": "Local fixture evidence, pre-existing sequential judgments, and independent quote-support reviews were evaluated by deterministic gates. This is not an autonomous 21-agent run or a general accuracy benchmark.",
+        "note": "Local fixture evidence, pre-existing sequential judgments, and independent quote-support reviews were evaluated by deterministic gates. This is not an autonomous multi-agent run or a general accuracy benchmark.",
     }
     rc.write_json(FIXTURES / "evaluation-report.json", evaluation_report)
     print(json.dumps({"all_expected_passed": all(item["passed"] for item in evaluations), "live_results": str(FIXTURES / "live-results.json"), "metrics": metrics}, indent=2))
